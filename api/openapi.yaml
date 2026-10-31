@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: SIMPondok Tahfidz API
+  description: |
+    Spesifikasi RESTful API untuk Sistem Informasi Manajemen Pondok Pesantren Tahfidz Al-Qur'an.
+    Mencakup manajemen santri, pencatatan setoran hafalan, dan integrasi pembayaran SPP.
+  version: 1.0.0
+  contact:
+    name: Backend Engineering Team
+servers:
+  - url: https://api.simpondok.example.com/api/v1
+    description: Production Server
+  - url: http://localhost:8080/api/v1
+    description: Local Development Server
+
+paths:
+  /auth/login:
+    post:
+      summary: User Login
+      description: Otentikasi pengguna menggunakan email dan password untuk mendapatkan JWT token.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: ustadz.ahmad@simpondok.id
+                password:
+                  type: string
+                  format: password
+                  example: P@ssw0rdSecure!
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      refresh_token:
+                        type: string
+                        example: 4a9f8b...
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                          full_name:
+                            type: string
+                            example: Ustadz Ahmad Fauzi, Lc.
+                          role:
+                            type: string
+                            example: ustadz
+        '401':
+          description: Kredensial tidak valid
+
+  /hafalan/setoran:
+    post:
+      summary: Catat Setoran Hafalan Baru
+      description: Endpoint untuk ustadz mencatat setoran Ziyadah atau Muraja'ah santri.
+      tags:
+        - Setoran Hafalan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - santri_id
+                - jenis_setoran
+                - juz
+                - surat_nomor
+                - ayat_mulai
+                - ayat_selesai
+                - nilai_kelancaran
+              properties:
+                santri_id:
+                  type: string
+                  format: uuid
+                  example: a7b1c2d3-e4f5-4a6b-8c9d-0e1f2a3b4c5d
+                jenis_setoran:
+                  type: string
+                  enum: [ziyadah, murajaah]
+                  example: ziyadah
+                juz:
+                  type: integer
+                  minimum: 1
+                  maximum: 30
+                  example: 30
+                surat_nomor:
+                  type: integer
+                  minimum: 1
+                  maximum: 114
+                  example: 78
+                ayat_mulai:
+                  type: integer
+                  minimum: 1
+                  example: 1
+                ayat_selesai:
+                  type: integer
+                  minimum: 1
+                  example: 20
+                nilai_kelancaran:
+                  type: string
+                  enum: [A, B, C, D]
+                  example: A
+                catatan:
+                  type: string
+                  example: Makharijul huruf sangat fasih, tajwid terjaga baik.
+      responses:
+        '201':
+          description: Setoran berhasil dicatat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Setoran hafalan berhasil disimpan
+                  data:
+                    type: object
+                    properties:
+                      setoran_id:
+                        type: string
+                        format: uuid
+                      status_kelulusan:
+                        type: string
+                        example: lulus
+        '400':
+          description: Validasi input gagal
+        '403':
+          description: Ustadz tidak memiliki hak akses pada halaqah santri ini
+
+  /santri/{id}/progress:
+    get:
+      summary: Ambil Ringkasan Progres Hafalan Santri
+      tags:
+        - Santri
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID Santri
+      responses:
+        '200':
+          description: Data progres berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      santri_id:
+                        type: string
+                        format: uuid
+                      nama_lengkap:
+                        type: string
+                        example: Muhammad Al-Fatih
+                      total_juz_mutqin:
+                        type: number
+                        example: 7.5
+                      terakhir_setoran:
+                        type: object
+                        properties:
+                          tanggal:
+                            type: string
+                            format: date-time
+                          surat:
+                            type: string
+                            example: An-Naba'
+                          ayat:
+                            type: string
+                            example: 1-20
+
+  /pembayaran/webhook:
+    post:
+      summary: Webhook Notifikasi Pembayaran Payment Gateway
+      description: Endpoint idempotent untuk menerima callback status transaksi pembayaran SPP.
+      tags:
+        - Pembayaran & SPP
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: HMAC SHA256 Signature dari Payment Gateway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - order_id
+                - transaction_status
+                - gross_amount
+              properties:
+                order_id:
+                  type: string
+                  example: SPP-202610-00129
+                transaction_status:
+                  type: string
+                  enum: [settlement, pending, expire, cancel]
+                  example: settlement
+                gross_amount:
+                  type: number
+                  example: 750000.00
+                payment_type:
+                  type: string
+                  example: bca_va
+      responses:
+        '200':
+          description: Webhook berhasil diproses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  message:
+                    type: string
+                    example: Transaction updated successfully
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

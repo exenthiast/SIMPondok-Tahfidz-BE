@@ -1,0 +1,171 @@
+// ============================================
+// ERD - Aplikasi Manajemen Hafalan Santri
+// Disusun berdasarkan daftar_fitur.md
+// Revisi: normalisasi master_surat + sesi_halaqah
+// Copy-paste seluruh isi file ini ke dbdiagram.io
+// ============================================
+
+Enum role_type {
+  admin
+  ustadz
+  santri
+}
+
+Enum status_aktif {
+  aktif
+  tidak_aktif
+}
+
+Enum status_setoran {
+  lancar
+  kurang_lancar
+  mengulang
+}
+
+Enum status_kehadiran {
+  hadir
+  izin
+  sakit
+  alpha
+}
+
+Enum status_sesi {
+  terbuka
+  tertutup
+}
+
+// C.1a - General - Halaman Login
+Table users {
+  id integer [pk, increment]
+  username varchar [not null, unique]
+  password varchar [not null]
+  role role_type [not null]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+
+  Note: 'Akun login untuk admin, ustadz, dan santri'
+}
+
+// C.2b - Admin - Manajemen Ustadz
+Table ustadz {
+  id integer [pk, increment]
+  user_id integer [ref: - users.id, not null]
+  nama varchar [not null]
+  no_hp varchar
+  alamat text
+  status status_aktif [not null, default: 'aktif']
+  tanggal_bergabung date
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// C.2d - Admin - Manajemen Kelas
+Table kelas {
+  id integer [pk, increment]
+  nama_kelas varchar [not null]
+  deskripsi text
+  ustadz_id integer [ref: > ustadz.id, note: 'Wali kelas']
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// C.2c - Admin - Manajemen Santri
+Table santri {
+  id integer [pk, increment]
+  user_id integer [ref: - users.id, not null]
+  nama varchar [not null]
+  kelas_id integer [ref: > kelas.id]
+  ustadz_id integer [ref: > ustadz.id, note: 'Ustadz pembina / halaqah santri binaan']
+  tanggal_lahir date
+  alamat text
+  nama_wali varchar
+  no_hp_wali varchar
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// Tabel referensi (baru) - Master Surat Al-Quran
+// Dipakai untuk normalisasi kolom "surat" di setoran_hafalan
+// agar pencarian (fitur C.4b) akurat & bebas typo/variasi penulisan
+Table master_surat {
+  id integer [pk, increment]
+  nomor_surat integer [not null, unique, note: 'Urutan surat 1-114 sesuai mushaf']
+  nama_surat varchar [not null, unique]
+  jumlah_ayat integer [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Data master 114 surat, diisi sekali via seeder, bukan input manual ustadz'
+}
+
+// C.3b - Ustadz - Input Setoran Hafalan Santri Binaan
+// C.4b - Santri - Riwayat Setoran Hafalan
+Table setoran_hafalan {
+  id integer [pk, increment]
+  santri_id integer [ref: > santri.id, not null]
+  ustadz_id integer [ref: > ustadz.id, not null]
+  surat_id integer [ref: > master_surat.id, not null]
+  ayat_mulai integer
+  ayat_selesai integer
+  status status_setoran [not null]
+  catatan text
+  tanggal_setoran date [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'surat_id menggantikan kolom surat varchar agar nama surat konsisten & mudah dicari'
+}
+
+// Tabel baru - Sesi Halaqah
+// Mencatat kapan ustadz membuka/menutup sesi, jadi status
+// "Sesi Terbuka/Tertutup" di fitur C.3a bisa ditampilkan real-time
+Table sesi_halaqah {
+  id integer [pk, increment]
+  kelas_id integer [ref: > kelas.id, not null]
+  ustadz_id integer [ref: > ustadz.id, not null, note: 'Ustadz yang membuka sesi']
+  tanggal date [not null]
+  waktu_buka timestamp [not null]
+  waktu_tutup timestamp
+  status status_sesi [not null, default: 'terbuka']
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (kelas_id, tanggal) [unique, note: 'Satu kelas hanya punya satu sesi per tanggal']
+  }
+}
+
+// C.3c - Ustadz - Manajemen Presensi Santri
+Table presensi_santri {
+  id integer [pk, increment]
+  santri_id integer [ref: > santri.id, not null]
+  sesi_halaqah_id integer [ref: > sesi_halaqah.id, not null]
+  status status_kehadiran [not null]
+  catatan text
+  created_at timestamp [default: `now()`]
+
+  Note: 'kelas_id, ustadz_id, dan tanggal diturunkan dari sesi_halaqah, tidak diduplikasi di sini'
+
+  indexes {
+    (santri_id, sesi_halaqah_id) [unique]
+  }
+}
+
+// C.2e - Admin - Laporan Presensi Ustadz & Santri (bagian ustadz)
+Table presensi_ustadz {
+  id integer [pk, increment]
+  ustadz_id integer [ref: > ustadz.id, not null]
+  tanggal date [not null]
+  status status_kehadiran [not null]
+  catatan text
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (ustadz_id, tanggal) [unique]
+  }
+}
+
+// C.4a - Santri - Dashboard (Motivasi Harian)
+Table motivasi_harian {
+  id integer [pk, increment]
+  konten text [not null]
+  tanggal date [unique]
+  created_at timestamp [default: `now()`]
+}

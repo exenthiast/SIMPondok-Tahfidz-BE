@@ -1,0 +1,2538 @@
+{
+  "info": {
+    "_postman_id": "b6a7e029-4e3d-4c31-92b1-be1a7b458891",
+    "name": "SI Pondok Tahfidz API",
+    "description": "Postman Collection untuk Sistem Informasi Pondok Tahfidz Backend API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autentikasi",
+      "item": [
+        {
+          "name": "Login (Sukses)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "        console.log(\"Token tersimpan: \", jsonData.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login ke sistem dengan username dan password. Jika berhasil, token bearer akan otomatis disimpan di variabel `{{token}}`."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"username\": \"admin\",\n      \"role\": \"admin\",\n      \"profil\": null\n    },\n    \"token\": \"1|example_sanctum_token\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2026-09-28T20:30:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Kredensial Salah",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Username atau password salah.\"\n}"
+            },
+            {
+              "name": "422 Validasi Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"username\": [\n      \"Username wajib diisi.\"\n    ],\n    \"password\": [\n      \"Password wajib diisi.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Mengambil data profil pengguna yang sedang login berdasarkan token Sanctum."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data pengguna berhasil diambil.\",\n  \"data\": {\n    \"id\": 1,\n    \"username\": \"admin\",\n    \"role\": \"admin\",\n    \"profil\": null\n  }\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Unauthenticated. Token tidak valid atau sudah kedaluwarsa.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "Logout dan mencabut (revoke) token Sanctum yang sedang aktif."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Logout berhasil.\"\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Unauthenticated. Token tidak valid atau sudah kedaluwarsa.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            },
+            "description": "Mengambil data dashboard admin: statistik umum (jumlah ustadz, santri, kelas), distribusi kelas, dan riwayat 10 setoran hafalan terbaru. Hanya bisa diakses oleh user dengan role admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data dashboard admin berhasil diambil.\",\n  \"data\": {\n    \"statistik\": {\n      \"jumlah_ustadz\": 3,\n      \"jumlah_santri\": 12,\n      \"jumlah_kelas\": 4\n    },\n    \"distribusi_kelas\": [\n      {\n        \"id\": 1,\n        \"nama_kelas\": \"Kelas Tahfidz A\",\n        \"deskripsi\": \"Kelas hafalan intensif.\",\n        \"wali_kelas\": \"Ustadz Ahmad\",\n        \"jumlah_santri\": 5\n      }\n    ],\n    \"riwayat_setoran\": [\n      {\n        \"id\": 1,\n        \"santri\": \"Muhammad Ali\",\n        \"ustadz\": \"Ustadz Ahmad\",\n        \"surat\": \"Al-Fatihah\",\n        \"nomor_surat\": 1,\n        \"ayat_mulai\": 1,\n        \"ayat_selesai\": 7,\n        \"status\": \"lancar\",\n        \"status_label\": \"Lancar\",\n        \"catatan\": \"Hafalan sangat baik.\",\n        \"tanggal_setoran\": \"2026-09-27\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Unauthenticated. Token tidak valid atau sudah kedaluwarsa.\"\n}"
+            },
+            {
+              "name": "403 Forbidden (Bukan Admin)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manajemen Ustadz",
+      "item": [
+        {
+          "name": "Daftar Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/ustadz?search=&status=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ustadz"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian (nama atau no HP)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter: aktif atau tidak_aktif"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman"
+                }
+              ]
+            },
+            "description": "Mengambil daftar ustadz dengan fitur search, filter status, dan pagination. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar ustadz berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"username\": \"ustadz_ahmad\",\n      \"nama\": \"Ahmad Fauzan\",\n      \"no_hp\": \"08123456789\",\n      \"alamat\": \"Jl. Masjid No. 1\",\n      \"status\": \"aktif\",\n      \"status_label\": \"Aktif\",\n      \"tanggal_bergabung\": \"2025-01-15\",\n      \"created_at\": \"2026-01-15T00:00:00+07:00\",\n      \"updated_at\": \"2026-01-15T00:00:00+07:00\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/ustadz/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ustadz",
+                "1"
+              ]
+            },
+            "description": "Mengambil detail satu ustadz berdasarkan ID. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Detail ustadz berhasil diambil.\",\n  \"data\": {\n    \"id\": 1,\n    \"user_id\": 2,\n    \"username\": \"ustadz_ahmad\",\n    \"nama\": \"Ahmad Fauzan\",\n    \"no_hp\": \"08123456789\",\n    \"alamat\": \"Jl. Masjid No. 1, Bandung\",\n    \"status\": \"aktif\",\n    \"status_label\": \"Aktif\",\n    \"tanggal_bergabung\": \"2025-01-15\",\n    \"created_at\": \"2026-01-15T00:00:00+07:00\",\n    \"updated_at\": \"2026-01-15T00:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Ustadz tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ustadz_baru\",\n  \"password\": \"password123\",\n  \"kode_ustadz\": \"UST-003\",\n  \"nama\": \"Ustadz Baru\",\n  \"jenis_kelamin\": \"laki-laki\",\n  \"no_hp\": \"08123456789\",\n  \"alamat\": \"Jl. Masjid No. 1\",\n  \"tanggal_bergabung\": \"2026-01-15\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/ustadz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ustadz"
+              ]
+            },
+            "description": "Menambahkan ustadz baru beserta akun login. Username dan password diisi manual oleh admin. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "201 Berhasil Dibuat",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ustadz berhasil ditambahkan.\",\n  \"data\": {\n    \"id\": 3,\n    \"user_id\": 5,\n    \"username\": \"ustadz_baru\",\n    \"nama\": \"Ustadz Baru\",\n    \"no_hp\": \"08123456789\",\n    \"alamat\": \"Jl. Masjid No. 1\",\n    \"status\": \"aktif\",\n    \"status_label\": \"Aktif\",\n    \"tanggal_bergabung\": \"2026-01-15\",\n    \"created_at\": \"2026-09-29T12:00:00+07:00\",\n    \"updated_at\": \"2026-09-29T12:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Validasi Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"username\": [\"Username sudah digunakan.\"],\n    \"password\": [\"Password minimal 8 karakter.\"],\n    \"nama\": [\"Nama ustadz wajib diisi.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Ahmad Fauzan (Updated)\",\n  \"no_hp\": \"08999999999\",\n  \"alamat\": \"Jl. Baru No. 2\",\n  \"status\": \"aktif\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/ustadz/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ustadz",
+                "1"
+              ]
+            },
+            "description": "Mengubah data ustadz. Mendukung partial update. Jika status diubah ke tidak_aktif, token Sanctum ustadz akan di-revoke. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data ustadz berhasil diperbarui.\",\n  \"data\": {\n    \"id\": 1,\n    \"user_id\": 2,\n    \"username\": \"ustadz_ahmad\",\n    \"nama\": \"Ahmad Fauzan (Updated)\",\n    \"no_hp\": \"08999999999\",\n    \"alamat\": \"Jl. Baru No. 2\",\n    \"status\": \"aktif\",\n    \"status_label\": \"Aktif\",\n    \"tanggal_bergabung\": \"2025-01-15\",\n    \"created_at\": \"2026-01-15T00:00:00+07:00\",\n    \"updated_at\": \"2026-09-29T12:05:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Ustadz tidak ditemukan.\"\n}"
+            },
+            {
+              "name": "422 Validasi Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"status\": [\"Status harus berupa aktif atau tidak_aktif.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/ustadz/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ustadz",
+                "1"
+              ]
+            },
+            "description": "Menghapus ustadz secara permanen (hard delete) beserta akun login-nya. Gagal jika ustadz masih memiliki relasi aktif. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ustadz berhasil dihapus.\"\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Ustadz tidak ditemukan.\"\n}"
+            },
+            {
+              "name": "409 Conflict (Ada Relasi)",
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Ustadz tidak dapat dihapus karena masih memiliki santri binaan.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manajemen Santri",
+      "item": [
+        {
+          "name": "Daftar Santri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/santri?search=&kelas_id=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "santri"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian (nama, nama wali, atau no HP wali)"
+                },
+                {
+                  "key": "kelas_id",
+                  "value": "",
+                  "description": "Filter berdasarkan ID kelas"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman"
+                }
+              ]
+            },
+            "description": "Mengambil daftar santri dengan fitur search, filter kelas, dan pagination. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar santri berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 10,\n      \"username\": \"ahmad_santri\",\n      \"nama\": \"Ahmad bin Ali\",\n      \"kelas_id\": 1,\n      \"kelas\": {\n        \"id\": 1,\n        \"nama_kelas\": \"Kelas Tahfidz A\"\n      },\n      \"ustadz_id\": 2,\n      \"ustadz\": {\n        \"id\": 2,\n        \"nama\": \"Ustadz Fauzan\"\n      },\n      \"tanggal_lahir\": \"2012-05-15\",\n      \"alamat\": \"Jl. Pesantren No. 5\",\n      \"nama_wali\": \"Bapak Ali\",\n      \"no_hp_wali\": \"08123456789\",\n      \"created_at\": \"2026-09-30T00:00:00+07:00\",\n      \"updated_at\": \"2026-09-30T00:00:00+07:00\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail Santri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/santri/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "santri",
+                "1"
+              ]
+            },
+            "description": "Mengambil detail satu santri berdasarkan ID. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Detail santri berhasil diambil.\",\n  \"data\": {\n    \"id\": 1,\n    \"user_id\": 10,\n    \"username\": \"ahmad_santri\",\n    \"nama\": \"Ahmad bin Ali\",\n    \"kelas_id\": 1,\n    \"kelas\": {\n      \"id\": 1,\n      \"nama_kelas\": \"Kelas Tahfidz A\"\n    },\n    \"ustadz_id\": 2,\n    \"ustadz\": {\n      \"id\": 2,\n      \"nama\": \"Ustadz Fauzan\"\n    },\n    \"tanggal_lahir\": \"2012-05-15\",\n    \"alamat\": \"Jl. Pesantren No. 5, Bandung\",\n    \"nama_wali\": \"Bapak Ali\",\n    \"no_hp_wali\": \"08123456789\",\n    \"created_at\": \"2026-09-30T00:00:00+07:00\",\n    \"updated_at\": \"2026-09-30T00:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Santri tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah Santri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"santri_baru\",\n  \"password\": \"password123\",\n  \"nis\": \"20240005\",\n  \"nama\": \"Santri Baru\",\n  \"jenis_kelamin\": \"laki-laki\",\n  \"kelas_id\": 1,\n  \"ustadz_id\": 1,\n  \"tanggal_lahir\": \"2012-05-15\",\n  \"alamat\": \"Jl. Pesantren No. 5\",\n  \"nama_wali\": \"Bapak Wali\",\n  \"no_hp_wali\": \"08123456789\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/santri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "santri"
+              ]
+            },
+            "description": "Menambahkan santri baru beserta akun login. Username dan password diisi manual oleh admin. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "201 Berhasil Dibuat",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Santri berhasil ditambahkan.\",\n  \"data\": {\n    \"id\": 5,\n    \"user_id\": 15,\n    \"username\": \"santri_baru\",\n    \"nama\": \"Santri Baru\",\n    \"kelas_id\": 1,\n    \"kelas\": {\n      \"id\": 1,\n      \"nama_kelas\": \"Kelas Tahfidz A\"\n    },\n    \"ustadz_id\": 1,\n    \"ustadz\": {\n      \"id\": 1,\n      \"nama\": \"Ustadz Ahmad\"\n    },\n    \"tanggal_lahir\": \"2012-05-15\",\n    \"alamat\": \"Jl. Pesantren No. 5\",\n    \"nama_wali\": \"Bapak Wali\",\n    \"no_hp_wali\": \"08123456789\",\n    \"created_at\": \"2026-09-30T12:00:00+07:00\",\n    \"updated_at\": \"2026-09-30T12:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Validasi Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"username\": [\"Username sudah digunakan.\"],\n    \"password\": [\"Password minimal 8 karakter.\"],\n    \"nama\": [\"Nama santri wajib diisi.\"],\n    \"kelas_id\": [\"Kelas yang dipilih tidak ditemukan.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit Santri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Ahmad bin Ali (Updated)\",\n  \"kelas_id\": 2,\n  \"alamat\": \"Alamat Baru\",\n  \"nama_wali\": \"Bapak Ali (Updated)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/santri/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "santri",
+                "1"
+              ]
+            },
+            "description": "Mengubah data santri. Mendukung partial update. Username dan password tidak bisa diubah melalui endpoint ini. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data santri berhasil diperbarui.\",\n  \"data\": {\n    \"id\": 1,\n    \"user_id\": 10,\n    \"username\": \"ahmad_santri\",\n    \"nama\": \"Ahmad bin Ali (Updated)\",\n    \"kelas_id\": 2,\n    \"kelas\": {\n      \"id\": 2,\n      \"nama_kelas\": \"Kelas Tahsin\"\n    },\n    \"ustadz_id\": 2,\n    \"ustadz\": {\n      \"id\": 2,\n      \"nama\": \"Ustadz Fauzan\"\n    },\n    \"tanggal_lahir\": \"2012-05-15\",\n    \"alamat\": \"Alamat Baru\",\n    \"nama_wali\": \"Bapak Ali (Updated)\",\n    \"no_hp_wali\": \"08123456789\",\n    \"created_at\": \"2026-09-30T00:00:00+07:00\",\n    \"updated_at\": \"2026-09-30T12:05:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Santri tidak ditemukan.\"\n}"
+            },
+            {
+              "name": "422 Validasi Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"kelas_id\": [\"Kelas yang dipilih tidak ditemukan.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Santri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/santri/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "santri",
+                "1"
+              ]
+            },
+            "description": "Menghapus santri secara permanen (hard delete) beserta akun login-nya. Gagal jika santri masih memiliki riwayat setoran hafalan. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Santri berhasil dihapus.\"\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Santri tidak ditemukan.\"\n}"
+            },
+            {
+              "name": "409 Conflict (Ada Setoran)",
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Santri tidak dapat dihapus karena masih memiliki riwayat setoran hafalan.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manajemen Kelas",
+      "item": [
+        {
+          "name": "Daftar Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kelas?search=&per_page=15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Pencarian nama kelas atau deskripsi"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                }
+              ]
+            },
+            "description": "Mengambil daftar kelas dengan pencarian nama/deskripsi, indikator kuota maksimal, jumlah santri, dan pagination. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar kelas berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nama_kelas\": \"Kelas Tahfidz A\",\n      \"deskripsi\": \"Kelas hafalan intensif juz 1-5\",\n      \"kuota_maksimal\": 25,\n      \"jumlah_santri\": 22,\n      \"sisa_kuota\": 3,\n      \"persentase_kuota\": 88.0,\n      \"ustadz_id\": 2,\n      \"wali_kelas\": {\n        \"id\": 2,\n        \"nama\": \"Ustadz Ahmad Fauzan\",\n        \"no_hp\": \"08123456789\"\n      },\n      \"created_at\": \"2026-10-02T02:00:00+07:00\",\n      \"updated_at\": \"2026-10-02T02:00:00+07:00\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 Unauthorized (Bukan Admin)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas",
+                "1"
+              ]
+            },
+            "description": "Mengambil detail satu kelas berdasarkan ID beserta kapasitas kuota dan info wali kelas. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Detail kelas berhasil diambil.\",\n  \"data\": {\n    \"id\": 1,\n    \"nama_kelas\": \"Kelas Tahfidz A\",\n    \"deskripsi\": \"Kelas hafalan intensif juz 1-5\",\n    \"kuota_maksimal\": 25,\n    \"jumlah_santri\": 22,\n    \"sisa_kuota\": 3,\n    \"persentase_kuota\": 88.0,\n    \"ustadz_id\": 2,\n    \"wali_kelas\": {\n      \"id\": 2,\n      \"nama\": \"Ustadz Ahmad Fauzan\",\n      \"no_hp\": \"08123456789\"\n    },\n    \"created_at\": \"2026-10-02T02:00:00+07:00\",\n    \"updated_at\": \"2026-10-02T02:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kelas tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kelas\": \"Kelas Mutqin Baru\",\n  \"deskripsi\": \"Kelas penguatan hafalan al-quran\",\n  \"kuota_maksimal\": 20,\n  \"ustadz_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/kelas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas"
+              ]
+            },
+            "description": "Menambahkan kelas baru dengan menentukan nama, deskripsi, wali kelas, dan kuota maksimal (default 20). Hanya admin."
+          },
+          "response": [
+            {
+              "name": "201 Berhasil Dibuat",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kelas berhasil ditambahkan.\",\n  \"data\": {\n    \"id\": 2,\n    \"nama_kelas\": \"Kelas Mutqin Baru\",\n    \"deskripsi\": \"Kelas penguatan hafalan al-quran\",\n    \"kuota_maksimal\": 20,\n    \"jumlah_santri\": 0,\n    \"sisa_kuota\": 20,\n    \"persentase_kuota\": 0.0,\n    \"ustadz_id\": 1,\n    \"wali_kelas\": {\n      \"id\": 1,\n      \"nama\": \"Ustadz Ahmad Fauzan\",\n      \"no_hp\": \"08123456789\"\n    },\n    \"created_at\": \"2026-10-02T02:10:00+07:00\",\n    \"updated_at\": \"2026-10-02T02:10:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Validasi Gagal (Nama Duplikat)",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"nama_kelas\": [\"Nama kelas sudah digunakan.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kelas\": \"Kelas Mutqin Baru (Revisi)\",\n  \"deskripsi\": \"Deskripsi kelas telah diperbarui\",\n  \"kuota_maksimal\": 25,\n  \"ustadz_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas",
+                "1"
+              ]
+            },
+            "description": "Mengubah data kelas yang sudah ada. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data kelas berhasil diperbarui.\",\n  \"data\": {\n    \"id\": 1,\n    \"nama_kelas\": \"Kelas Mutqin Baru (Revisi)\",\n    \"deskripsi\": \"Deskripsi kelas telah diperbarui\",\n    \"kuota_maksimal\": 25,\n    \"jumlah_santri\": 0,\n    \"sisa_kuota\": 25,\n    \"persentase_kuota\": 0.0,\n    \"ustadz_id\": 1,\n    \"wali_kelas\": {\n      \"id\": 1,\n      \"nama\": \"Ustadz Ahmad Fauzan\",\n      \"no_hp\": \"08123456789\"\n    },\n    \"created_at\": \"2026-10-02T02:00:00+07:00\",\n    \"updated_at\": \"2026-10-02T02:20:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kelas tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas",
+                "1"
+              ]
+            },
+            "description": "Menghapus kelas secara permanen. Gagal jika kelas masih memiliki santri terdaftar. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kelas berhasil dihapus.\"\n}"
+            },
+            {
+              "name": "404 Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kelas tidak ditemukan.\"\n}"
+            },
+            {
+              "name": "409 Conflict (Masih Ada Santri)",
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kelas tidak dapat dihapus karena masih memiliki santri terdaftar.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar Santri di Kelas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kelas/1/santri?search=&per_page=15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kelas",
+                "1",
+                "santri"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Pencarian nama santri atau nama wali di dalam kelas ini"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                }
+              ]
+            },
+            "description": "Melihat daftar santri yang terdaftar di dalam kelas tertentu beserta fitur pencarian dan pagination. Hanya admin."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar santri di kelas berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 10,\n      \"username\": \"ahmad_santri\",\n      \"nama\": \"Ahmad bin Ali\",\n      \"kelas_id\": 1,\n      \"ustadz_id\": 2,\n      \"ustadz\": {\n        \"id\": 2,\n        \"nama\": \"Ustadz Fauzan\"\n      },\n      \"tanggal_lahir\": \"2012-05-15\",\n      \"alamat\": \"Jl. Pesantren No. 5, Bandung\",\n      \"nama_wali\": \"Bapak Ali\",\n      \"no_hp_wali\": \"08123456789\",\n      \"created_at\": \"2026-10-02T00:00:00+07:00\",\n      \"updated_at\": \"2026-10-02T00:00:00+07:00\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "404 Kelas Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kelas tidak ditemukan.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Laporan Presensi",
+      "item": [
+        {
+          "name": "Get Laporan Presensi (Semua Peran)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/laporan-presensi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "laporan-presensi"
+              ]
+            },
+            "description": "Mengambil daftar laporan presensi gabungan ustadz dan santri secara terpadu."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Laporan presensi berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"peran\": \"ustadz\",\n      \"peran_label\": \"Ustadz\",\n      \"tanggal\": \"2026-10-02\",\n      \"tanggal_label\": \"02/10/2026\",\n      \"nama_lengkap\": \"Ust. Ahmad Fauzi, Lc.\",\n      \"nomor_induk\": \"UST-001\",\n      \"kelas\": {\n        \"id\": 1,\n        \"nama_kelas\": \"Halaqah Asy-Syathibi\"\n      },\n      \"status\": \"hadir\",\n      \"status_label\": \"Hadir\",\n      \"keterangan\": \"Tepat Waktu\",\n      \"created_at\": \"2026-10-02T06:00:00.000000Z\"\n    },\n    {\n      \"id\": 14,\n      \"peran\": \"santri\",\n      \"peran_label\": \"Santri\",\n      \"tanggal\": \"2026-10-02\",\n      \"tanggal_label\": \"02/10/2026\",\n      \"nama_lengkap\": \"Muhammad Ziyad Al-Fatih\",\n      \"nomor_induk\": \"20240001\",\n      \"kelas\": {\n        \"id\": 1,\n        \"nama_kelas\": \"Halaqah Asy-Syathibi\"\n      },\n      \"status\": \"izin\",\n      \"status_label\": \"Izin\",\n      \"keterangan\": \"Izin keluarga\",\n      \"created_at\": \"2026-10-02T06:30:00.000000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"total\": 75,\n    \"per_page\": 15,\n    \"current_page\": 1,\n    \"last_page\": 5,\n    \"from\": 1,\n    \"to\": 15\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Laporan Presensi (Filter Peran Santri)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/laporan-presensi?peran=santri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "laporan-presensi"
+              ],
+              "query": [
+                {
+                  "key": "peran",
+                  "value": "santri"
+                }
+              ]
+            },
+            "description": "Mengambil daftar laporan presensi khusus peran santri."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Laporan Presensi (Filter Peran Ustadz)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/laporan-presensi?peran=ustadz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "laporan-presensi"
+              ],
+              "query": [
+                {
+                  "key": "peran",
+                  "value": "ustadz"
+                }
+              ]
+            },
+            "description": "Mengambil daftar laporan presensi khusus peran ustadz."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Laporan Presensi (Filter Lengkap)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/laporan-presensi?tanggal=2026-10-02&status=hadir&kelas_id=1&q=Ziyad",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "laporan-presensi"
+              ],
+              "query": [
+                {
+                  "key": "tanggal",
+                  "value": "2026-10-02"
+                },
+                {
+                  "key": "status",
+                  "value": "hadir"
+                },
+                {
+                  "key": "kelas_id",
+                  "value": "1"
+                },
+                {
+                  "key": "q",
+                  "value": "Ziyad"
+                }
+              ]
+            },
+            "description": "Mengambil daftar laporan presensi dengan kombinasi filter tanggal, status, kelas, dan pencarian."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Rekapitulasi Statistik Presensi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/laporan-presensi/rekap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "laporan-presensi",
+                "rekap"
+              ]
+            },
+            "description": "Mengambil data rekapitulasi ringkasan kehadiran total, hadir, izin, sakit, alpha, total ustadz, dan total santri."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Rekap statistik presensi berhasil diambil.\",\n  \"data\": {\n    \"total\": 75,\n    \"hadir\": 39,\n    \"izin\": 13,\n    \"sakit\": 12,\n    \"alpha\": 11,\n    \"total_ustadz\": 15,\n    \"total_santri\": 60\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Simpan Presensi Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ustadz_id\": 1,\n  \"tanggal\": \"2026-10-05\",\n  \"status\": \"hadir\",\n  \"catatan\": \"Tepat waktu dan memimpin doa pembuka\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/presensi-ustadz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "presensi-ustadz"
+              ]
+            },
+            "description": "Mencatat presensi kehadiran ustadz harian oleh admin."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Presensi ustadz berhasil disimpan.\",\n  \"data\": {\n    \"id\": 16,\n    \"ustadz\": {\n      \"id\": 1,\n      \"kode_ustadz\": \"UST-001\",\n      \"nama\": \"Ust. Ahmad Fauzi, Lc.\"\n    },\n    \"tanggal\": \"2026-10-05\",\n    \"status\": \"hadir\",\n    \"status_label\": \"Hadir\",\n    \"catatan\": \"Tepat waktu dan memimpin doa pembuka\",\n    \"created_at\": \"2026-10-05T06:00:00.000000Z\",\n    \"updated_at\": \"2026-10-05T06:00:00.000000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Perbarui Presensi Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"izin\",\n  \"catatan\": \"Izin menghadiri seminar luar kota\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/presensi-ustadz/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "presensi-ustadz",
+                "1"
+              ]
+            },
+            "description": "Memperbarui data kehadiran atau catatan presensi ustadz."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Presensi ustadz berhasil diperbarui.\",\n  \"data\": {\n    \"id\": 1,\n    \"ustadz\": {\n      \"id\": 1,\n      \"kode_ustadz\": \"UST-001\",\n      \"nama\": \"Ust. Ahmad Fauzi, Lc.\"\n    },\n    \"tanggal\": \"2026-10-05\",\n    \"status\": \"izin\",\n    \"status_label\": \"Izin\",\n    \"catatan\": \"Izin menghadiri seminar luar kota\",\n    \"created_at\": \"2026-10-05T06:00:00.000000Z\",\n    \"updated_at\": \"2026-10-05T07:15:00.000000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Presensi Ustadz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/presensi-ustadz/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "presensi-ustadz",
+                "1"
+              ]
+            },
+            "description": "Menghapus catatan presensi ustadz."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Presensi ustadz berhasil dihapus.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Data",
+      "item": [
+        {
+          "name": "Daftar Master Surat Al-Quran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/master-surat?search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "master-surat"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Pencarian nama surat atau nomor surat"
+                }
+              ]
+            },
+            "description": "Melihat daftar 114 surat Al-Quran untuk referensi formulir setoran dan pencarian surat."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar master surat berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nomor_surat\": 1,\n      \"nama_surat\": \"Al-Fatihah\",\n      \"label\": \"QS. Al-Fatihah\",\n      \"jumlah_ayat\": 7\n    },\n    {\n      \"id\": 19,\n      \"nomor_surat\": 19,\n      \"nama_surat\": \"Maryam\",\n      \"label\": \"QS. Maryam\",\n      \"jumlah_ayat\": 98\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ustadz - Dashboard",
+      "item": [
+        {
+          "name": "Ringkasan Dashboard Hari Ini",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "dashboard"
+              ]
+            },
+            "description": "C.3a — Mengambil ringkasan statistik harian, status sesi halaqah aktif, dan aksi cepat ustadz."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard Filter Tanggal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/dashboard?tanggal=2026-10-02",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "tanggal",
+                  "value": "2026-10-02",
+                  "description": "Format YYYY-MM-DD"
+                }
+              ]
+            },
+            "description": "C.3a — Filter dashboard pada tanggal spesifik."
+          },
+          "response": []
+        },
+        {
+          "name": "Aksi Cepat - Buka Sesi Presensi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kelas_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/ustadz/sesi-halaqah/buka",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "sesi-halaqah",
+                "buka"
+              ]
+            },
+            "description": "C.3a — Aksi cepat membuka sesi halaqah / presensi baru hari ini."
+          },
+          "response": []
+        },
+        {
+          "name": "Aksi Cepat - Tutup Sesi Halaqah",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/sesi-halaqah/1/tutup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "sesi-halaqah",
+                "1",
+                "tutup"
+              ]
+            },
+            "description": "C.3a — Aksi cepat menutup sesi halaqah yang aktif."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ustadz - Setoran Hafalan",
+      "item": [
+        {
+          "name": "Daftar Setoran Masuk Hari Ini",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/setoran-hafalan/hari-ini?tanggal=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "setoran-hafalan",
+                "hari-ini"
+              ],
+              "query": [
+                {
+                  "key": "tanggal",
+                  "value": "",
+                  "description": "Filter tanggal tertentu (format: YYYY-MM-DD, default: hari ini)"
+                }
+              ]
+            },
+            "description": "C.3b: Mengambil daftar setoran hafalan masuk hari ini untuk ustadz yang sedang login."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar setoran hafalan hari ini berhasil diambil.\",\n  \"data\": {\n    \"tanggal\": \"2026-09-12\",\n    \"tanggal_label\": \"Sabtu, 12 September 2026\",\n    \"total_setoran\": 2,\n    \"setoran\": [\n      {\n        \"id\": 1,\n        \"santri\": {\n          \"id\": 1,\n          \"nama\": \"Muhammad Ziyad Al-Fatih\"\n        },\n        \"waktu_setor\": \"Ba'da Ashar\",\n        \"surat\": {\n          \"id\": 19,\n          \"nomor_surat\": 19,\n          \"nama_surat\": \"Maryam\",\n          \"label\": \"QS. Maryam\",\n          \"jumlah_ayat\": 98\n        },\n        \"ayat\": \"1-30\",\n        \"ayat_mulai\": 1,\n        \"ayat_selesai\": 30,\n        \"status\": \"lancar\",\n        \"status_label\": \"Lancar\",\n        \"catatan\": \"Perhatikan mad wajib dan ghunnah pada ayat 12\",\n        \"tanggal_setoran\": \"2026-09-12\",\n        \"created_at\": \"2026-09-12T16:50:00+07:00\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Input Setoran Hafalan Santri Binaan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"santri_id\": 1,\n  \"surat_id\": 19,\n  \"ayat_mulai\": 1,\n  \"ayat_selesai\": 30,\n  \"waktu_setor\": \"Ba'da Ashar 16:00 - 17:15\",\n  \"status\": \"lancar\",\n  \"catatan\": \"Perhatikan mad wajib dan ghunnah pada ayat 12\",\n  \"tanggal_setoran\": \"2026-09-12\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ustadz/setoran-hafalan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "setoran-hafalan"
+              ]
+            },
+            "description": "C.3b: Menyimpan setoran hafalan baru santri binaan oleh ustadz yang sedang login."
+          },
+          "response": [
+            {
+              "name": "201 Berhasil Disimpan",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Setoran hafalan berhasil disimpan.\",\n  \"data\": {\n    \"id\": 1,\n    \"santri\": {\n      \"id\": 1,\n      \"nama\": \"Muhammad Ziyad Al-Fatih\"\n    },\n    \"waktu_setor\": \"Ba'da Ashar 16:00 - 17:15\",\n    \"surat\": {\n      \"id\": 19,\n      \"nomor_surat\": 19,\n      \"nama_surat\": \"Maryam\",\n      \"label\": \"QS. Maryam\",\n      \"jumlah_ayat\": 98\n    },\n    \"ayat\": \"1-30\",\n    \"ayat_mulai\": 1,\n    \"ayat_selesai\": 30,\n    \"status\": \"lancar\",\n    \"status_label\": \"Lancar\",\n    \"catatan\": \"Perhatikan mad wajib dan ghunnah pada ayat 12\",\n    \"tanggal_setoran\": \"2026-09-12\",\n    \"created_at\": \"2026-09-12T16:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Santri Bukan Binaan",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Santri ini bukan merupakan santri binaan Anda.\"\n}"
+            },
+            {
+              "name": "422 Validasi Gagal",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data yang diberikan tidak valid.\",\n  \"errors\": {\n    \"ayat_selesai\": [\n      \"Ayat selesai tidak boleh melebihi jumlah ayat surat Maryam (98 ayat).\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar Santri Binaan (Dropdown Form)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/setoran-hafalan/santri-binaan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "setoran-hafalan",
+                "santri-binaan"
+              ]
+            },
+            "description": "C.3b: Mengambil daftar santri binaan ustadz yang sedang login untuk pilihan opsi pada dropdown formulir setoran."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar santri binaan berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nama\": \"Muhammad Ziyad Al-Fatih\",\n      \"kelas\": \"Halaqah Utsman bin Affan\"\n    },\n    {\n      \"id\": 2,\n      \"nama\": \"Ahmad Faiz Robbani\",\n      \"kelas\": \"Halaqah Ali bin Abi Thalib\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ustadz - Presensi Santri",
+      "item": [
+        {
+          "name": "Tabel Presensi Santri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ustadz/presensi-santri?sesi_halaqah_id=&tanggal=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "presensi-santri"
+              ],
+              "query": [
+                {
+                  "key": "sesi_halaqah_id",
+                  "value": "",
+                  "description": "ID sesi halaqah tertentu (opsional)"
+                },
+                {
+                  "key": "tanggal",
+                  "value": "",
+                  "description": "Filter tanggal format YYYY-MM-DD (opsional)"
+                }
+              ]
+            },
+            "description": "C.3c: Mengambil data tabel presensi santri, status sesi halaqah aktif, dan rekapitulasi kehadiran."
+          },
+          "response": []
+        },
+        {
+          "name": "Simpan Presensi Santri (Bulk)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sesi_halaqah_id\": 1,\n  \"presensi\": [\n    {\n      \"santri_id\": 1,\n      \"status\": \"hadir\",\n      \"catatan\": null\n    },\n    {\n      \"santri_id\": 2,\n      \"status\": \"izin\",\n      \"catatan\": \"Izin ke luar kota bersama orang tua\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ustadz/presensi-santri/simpan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "presensi-santri",
+                "simpan"
+              ]
+            },
+            "description": "C.3c: Menyimpan / memperbarui presensi santri secara massal (bulk upsert: status kehadiran dan catatan)."
+          },
+          "response": []
+        },
+        {
+          "name": "Tandai Semua Hadir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sesi_halaqah_id\": 1,\n  \"catatan\": \"Semua hadir tepat waktu\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ustadz/presensi-santri/tandai-semua-hadir",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ustadz",
+                "presensi-santri",
+                "tandai-semua-hadir"
+              ]
+            },
+            "description": "C.3c: Aksi cepat satu klik menandai semua santri di sesi halaqah terbuka menjadi hadir."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Santri - Dashboard",
+      "item": [
+        {
+          "name": "Data Dashboard Santri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/dashboard?tanggal=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "tanggal",
+                  "value": "",
+                  "description": "Filter tanggal format YYYY-MM-DD (opsional, default: hari ini)"
+                }
+              ]
+            },
+            "description": "C.4a: Mengambil data identitas, motivasi harian, progres hafalan, setoran terakhir, statistik kehadiran bulan ini, dan capaian juz simaan santri."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data dashboard santri berhasil diambil.\",\n  \"data\": {\n    \"identitas\": {\n      \"id\": 1,\n      \"nis\": \"2026001001\",\n      \"nama\": \"Muhammad Ziyad Al-Fatih\",\n      \"sapaan\": \"Assalamu'alaikum, Muhammad Ziyad Al-Fatih\",\n      \"jenis_kelamin\": \"laki_laki\",\n      \"halaqah\": {\n        \"id\": 1,\n        \"nama\": \"Ali bin Abi Thalib\",\n        \"label\": \"HALAQAH ALI BIN ABI THALIB\"\n      },\n      \"ustadz\": {\n        \"id\": 1,\n        \"nama\": \"Ust. Ahmad Fauzi, Lc., Al-Hafizh\",\n        \"label\": \"Pembimbing: Ust. Ahmad Fauzi, Lc., Al-Hafizh\"\n      },\n      \"target_hafalan\": \"Target: 30 Juz Mutaqin\"\n    },\n    \"motivasi_harian\": {\n      \"id\": 1,\n      \"konten\": \"Terus tingkatkan muraja'ah harianmu untuk menjaga kemutqinan hafalan.\",\n      \"tanggal\": \"2026-10-03\"\n    },\n    \"progres_hafalan\": {\n      \"total_ayat_hafal\": 1765,\n      \"total_halaman\": 175,\n      \"total_juz\": 8,\n      \"sisa_halaman\": 15,\n      \"persentase\": 28.3,\n      \"label\": \"8 Juz 15 Halaman (28.3%)\",\n      \"target_juz\": 30\n    },\n    \"setoran_terakhir\": {\n      \"id\": 12,\n      \"surat\": \"QS. Maryam: 1-30\",\n      \"nama_surat\": \"Maryam\",\n      \"nomor_surat\": 19,\n      \"ayat_mulai\": 1,\n      \"ayat_selesai\": 30,\n      \"rentang_ayat\": \"1-30\",\n      \"status\": \"lancar\",\n      \"status_label\": \"Lancar\",\n      \"predikat_label\": \"Predikat: Lancar\",\n      \"waktu_setor\": \"Ba'da Ashar\",\n      \"tanggal_setoran\": \"2026-09-12\",\n      \"tanggal_label\": \"12 September 2026 (Ba'da Ashar)\"\n    },\n    \"kehadiran_bulan_ini\": {\n      \"persentase\": 98,\n      \"persentase_label\": \"98%\",\n      \"hadir\": 25,\n      \"izin\": 1,\n      \"sakit\": 0,\n      \"alpha\": 0,\n      \"total_pertemuan\": 26,\n      \"ringkasan_label\": \"25 Hadir \\u00b7 1 Izin \\u00b7 0 Alfa\",\n      \"periode\": \"Oktober 2026\"\n    },\n    \"capaian_juz\": {\n      \"total_juz\": 7,\n      \"total_juz_label\": \"7 Juz\",\n      \"daftar_juz\": [\n        30,\n        29,\n        28,\n        1,\n        2,\n        3,\n        4\n      ],\n      \"daftar_juz_label\": \"Juz 30, 29, 28, 1, 2, 3, 4\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Santri - Riwayat Hafalan",
+      "item": [
+        {
+          "name": "Daftar Riwayat Setoran Hafalan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/setoran-hafalan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "setoran-hafalan"
+              ]
+            },
+            "description": "C.4b: Mengambil daftar riwayat setoran hafalan santri yang sedang login dengan paginasi."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar riwayat setoran hafalan berhasil diambil.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"santri\": {\n        \"id\": 1,\n        \"nama\": \"Muhammad Ziyad Al-Fatih\"\n      },\n      \"waktu_setor\": \"Ba'da Ashar 16:00 - 17:15\",\n      \"surat\": {\n        \"id\": 19,\n        \"nomor_surat\": 19,\n        \"nama_surat\": \"Maryam\",\n        \"label\": \"QS. Maryam\",\n        \"jumlah_ayat\": 98\n      },\n      \"ayat\": \"91-110\",\n      \"ayat_mulai\": 91,\n      \"ayat_selesai\": 110,\n      \"status\": \"lancar\",\n      \"status_label\": \"Lancar\",\n      \"catatan\": \"Makharijul huruf sangat fasih, waqaf dan ibtida' tepat. Barakallahu fiik.\",\n      \"ustadz\": {\n        \"id\": 1,\n        \"nama\": \"Ust. Ahmad Fauzi, Lc.\"\n      },\n      \"tanggal_setoran\": \"2026-12-09\",\n      \"tanggal_setoran_label\": \"9 Desember 2026\",\n      \"created_at\": \"2026-12-09T16:45:00.000000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"total\": 1,\n    \"per_page\": 10,\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"from\": 1,\n    \"to\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pencarian & Filter Riwayat Setoran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/setoran-hafalan?search=Maryam&status=lancar&tanggal_mulai=2026-09-01&tanggal_selesai=2026-12-31&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "setoran-hafalan"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Maryam",
+                  "description": "Cari nama surat"
+                },
+                {
+                  "key": "status",
+                  "value": "lancar",
+                  "description": "Filter predikat: lancar, kurang_lancar, mengulang"
+                },
+                {
+                  "key": "tanggal_mulai",
+                  "value": "2026-09-01",
+                  "description": "Tanggal mulai rentang (YYYY-MM-DD)"
+                },
+                {
+                  "key": "tanggal_selesai",
+                  "value": "2026-12-31",
+                  "description": "Tanggal selesai rentang (YYYY-MM-DD)"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10",
+                  "description": "Jumlah item per halaman"
+                }
+              ]
+            },
+            "description": "C.4b: Contoh request pencarian nama surat dan filter status setoran serta rentang tanggal."
+          },
+          "response": [
+            {
+              "name": "200 Sukses Filter",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar riwayat setoran hafalan berhasil diambil.\",\n  \"data\": [],\n  \"pagination\": {\n    \"total\": 0,\n    \"per_page\": 10,\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"from\": null,\n    \"to\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ringkasan Data Kartu Hafalan (JSON Preview)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/kartu-hafalan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "kartu-hafalan"
+              ]
+            },
+            "description": "C.4b: Mengambil data ringkasan kartu hafalan santri untuk preview UI."
+          },
+          "response": [
+            {
+              "name": "200 Sukses",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Data kartu hafalan santri berhasil diambil.\",\n  \"data\": {\n    \"santri\": {\n      \"id\": 1,\n      \"nis\": \"202601001\",\n      \"nama\": \"Muhammad Ziyad Al-Fatih\",\n      \"kelas\": \"Halaqah Utsman bin Affan\",\n      \"ustadz\": \"Ust. Ahmad Fauzi, Lc.\"\n    },\n    \"ringkasan\": {\n      \"total_setoran\": 12,\n      \"lancar\": 10,\n      \"kurang_lancar\": 2,\n      \"mengulang\": 0,\n      \"tanggal_cetak\": \"2026-10-02\",\n      \"tanggal_cetak_label\": \"2 Oktober 2026\"\n    },\n    \"riwayat_setoran\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unduh Kartu Hafalan Santri (PDF Download)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/kartu-hafalan/unduh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "kartu-hafalan",
+                "unduh"
+              ]
+            },
+            "description": "C.4b: Mengunduh file resmi Kartu Prestasi & Riwayat Hafalan Santri dalam format PDF (attachment download)."
+          },
+          "response": [
+            {
+              "name": "200 Download PDF",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/pdf"
+                },
+                {
+                  "key": "Content-Disposition",
+                  "value": "attachment; filename=\"kartu-hafalan-santri.pdf\""
+                }
+              ],
+              "cookie": [],
+              "body": "%PDF-1.4 ... binary data ..."
+            }
+          ]
+        },
+        {
+          "name": "Pratinjau Kartu Hafalan Santri (PDF Stream/Inline)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/santri/kartu-hafalan/unduh?preview=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "santri",
+                "kartu-hafalan",
+                "unduh"
+              ],
+              "query": [
+                {
+                  "key": "preview",
+                  "value": "true",
+                  "description": "Tampilkan PDF secara inline di tab browser"
+                }
+              ]
+            },
+            "description": "C.4b: Membuka pratinjau dokumen PDF Kartu Hafalan Santri secara langsung di tab peramban (inline)."
+          },
+          "response": [
+            {
+              "name": "200 Preview PDF Inline",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/pdf"
+                },
+                {
+                  "key": "Content-Disposition",
+                  "value": "inline; filename=\"kartu-hafalan-santri.pdf\""
+                }
+              ],
+              "cookie": [],
+              "body": "%PDF-1.4 ... binary data ..."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
