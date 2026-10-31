@@ -43,7 +43,7 @@ flowchart TD
     Services -.->|"Get / Set Cache"| RedisCache
 ```
 
-> Diagram alur transaksi mendalam (Sequence Diagrams) untuk pembukaan sesi halaqah dan download PDF tersedia di [`docs/sequence-diagram.md`](file:///Users/pizzparker/Documents/Backup_Mac/SIMPondok-Tahfidz-BE/docs/sequence-diagram.md).
+> Diagram alur transaksi mendalam (Sequence Diagrams) untuk pembukaan sesi halaqah dan download PDF tersedia di [`docs/sequence-diagram.md`](docs/sequence-diagram.md).
 
 ---
 
@@ -85,8 +85,8 @@ flowchart TD
 ## 🔌 D. Dokumentasi API (Endpoints, Request & Response)
 
 Spesifikasi lengkap dapat langsung di-import atau dieksekusi melalui:
-* **Postman Collection**: [`api/postman_collection.json`](file:///Users/pizzparker/Documents/Backup_Mac/SIMPondok-Tahfidz-BE/api/postman_collection.json)
-* **OpenAPI 3.0 Spec**: [`api/openapi.yaml`](file:///Users/pizzparker/Documents/Backup_Mac/SIMPondok-Tahfidz-BE/api/openapi.yaml)
+* **Postman Collection**: [`api/postman_collection.json`](api/postman_collection.json)
+* **OpenAPI 3.0 Spec**: [`api/openapi.yaml`](api/openapi.yaml)
 
 ### Contoh Endpoint: `POST /api/v1/ustadz/setoran-hafalan`
 Endpoint untuk mencatat setoran hafalan harian santri binaan.
@@ -162,7 +162,7 @@ Accept: application/json
 
 ### 3. Load Testing Simulasi Jam Sibuk Setoran (k6 Benchmark)
 * **Skenario**: Mensimulasikan jendela waktu puncak ba'da Subuh di mana puluhan ustadz secara simultan menginput ratusan data setoran hafalan.
-* **Konfigurasi k6**: 200 concurrent Virtual Users (VUs) dengan durasi pengujian 2 menit (skrip di [`tests/load-test/k6-script.js`](file:///Users/pizzparker/Documents/Backup_Mac/SIMPondok-Tahfidz-BE/tests/load-test/k6-script.js)).
+* **Konfigurasi k6**: 200 concurrent Virtual Users (VUs) dengan durasi pengujian 2 menit (skrip di [`tests/load-test/k6-script.js`](tests/load-test/k6-script.js)).
 * **Hasil Uji**:
   * **Throughput**: ~850 Requests / Second (RPS)
   * **Latency p95**: < 95 ms

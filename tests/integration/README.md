@@ -20,11 +20,11 @@ php artisan test --filter UstadzPresensiSantriTest
 ```
 
 ### Coverage Suites Utama:
-* [`AuthLoginTest`](file:///Users/pizzparker/Documents/be-sipondoktahfidz/tests/Feature/AuthLoginTest.php): Uji skenario login sukses/gagal, validasi role response payload, dan format token Sanctum.
-* [`SetoranHafalanTest`](file:///Users/pizzparker/Documents/be-sipondoktahfidz/tests/Feature/SetoranHafalanTest.php): Uji validasi input ustadz, pencegahan input santri yang bukan binaannya (403 Forbidden), serta pencatatan relasi ke `master_surat`.
-* [`UstadzPresensiSantriTest`](file:///Users/pizzparker/Documents/be-sipondoktahfidz/tests/Feature/UstadzPresensiSantriTest.php): Uji buka/tutup sesi halaqah, presensi santri per individu, serta fitur massal *tandai semua hadir*.
-* [`SantriRiwayatHafalanTest`](file:///Users/pizzparker/Documents/be-sipondoktahfidz/tests/Feature/SantriRiwayatHafalanTest.php): Uji filter tanggal, filter status (`lancar`, `kurang_lancar`, `mengulang`), dan search surat.
-* [`AdminLaporanPresensiTest`](file:///Users/pizzparker/Documents/be-sipondoktahfidz/tests/Feature/AdminLaporanPresensiTest.php): Uji agregasi data rekap presensi pondok untuk admin.
+* `AuthLoginTest`: Uji skenario login sukses/gagal, validasi role response payload, dan format token Sanctum.
+* `SetoranHafalanTest`: Uji validasi input ustadz, pencegahan input santri yang bukan binaannya (403 Forbidden), serta pencatatan relasi ke `master_surat`.
+* `UstadzPresensiSantriTest`: Uji buka/tutup sesi halaqah, presensi santri per individu, serta fitur massal *tandai semua hadir*.
+* `SantriRiwayatHafalanTest`: Uji filter tanggal, filter status (`lancar`, `kurang_lancar`, `mengulang`), dan search surat.
+* `AdminLaporanPresensiTest`: Uji agregasi data rekap presensi pondok untuk admin.
 
 ---
 
