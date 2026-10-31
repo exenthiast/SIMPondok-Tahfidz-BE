@@ -11,24 +11,24 @@ Sistem dirancang dengan pendekatan modular berbasis arsitektur layered (N-Tier) 
 
 ```mermaid
 flowchart TD
-    subgraph Client Layer
+    subgraph ClientLayer ["Client Layer"]
         Web["Web Application (SPA / Blade)"]
         Mobile["Mobile App (Flutter / React Native)"]
     end
 
-    subgraph Gateway & Infrastructure
+    subgraph GatewayInfra ["Gateway & Infrastructure"]
         Nginx["Reverse Proxy / Nginx Web Server"]
         Sanctum["Laravel Sanctum Middleware\n(Stateful Token & RBAC)"]
     end
 
-    subgraph Application Core (Laravel 13)
+    subgraph AppCore ["Application Core (Laravel 13)"]
         Controllers["Thin Controllers"]
         FormRequests["Form Request Validation"]
         Services["Service Layer\n(SetoranHafalanService, PresensiService, dll.)"]
         PDFGen["DomPDF Engine\n(Kartu Hafalan Stream)"]
     end
 
-    subgraph Storage & Cache
+    subgraph StorageCache ["Storage & Cache"]
         Postgres[("PostgreSQL Database\n(ACID, Normalized Master Surat, Foreign Keys)")]
         RedisCache[("Redis / Cache Store\n(Session & High Frequency Query Cache)")]
     end
