@@ -1,268 +1,521 @@
 openapi: 3.0.3
 info:
   title: SIMPondok Tahfidz API
+  version: '1.0'
   description: |
-    Spesifikasi RESTful API untuk Sistem Informasi Manajemen Pondok Pesantren Tahfidz Al-Qur'an.
-    Mencakup manajemen santri, pencatatan setoran hafalan, dan integrasi pembayaran SPP.
-  version: 1.0.0
-  contact:
-    name: Backend Engineering Team
+    Kontrak API untuk alur setoran hafalan, mulai dari login hingga unduh Kartu Hafalan.
+    Gunakan akun Ustadz untuk input setoran dan akun Santri untuk membaca riwayat pribadi.
+    Server lokal memerlukan aplikasi Laravel yang dijalankan terpisah.
 servers:
-  - url: https://api.simpondok.example.com/api/v1
-    description: Production Server
-  - url: http://localhost:8080/api/v1
-    description: Local Development Server
+  - url: http://localhost:8000/api/v1
+    description: Backend lokal
+security:
+  - SanctumBearer: []
+tags:
+  - name: Autentikasi
+    description: Penerbitan token akses untuk pengguna.
+  - name: Referensi
+    description: Data surat dan santri binaan untuk formulir setoran.
+  - name: Setoran Hafalan
+    description: Pencatatan setoran dan riwayat pribadi.
+  - name: Kartu Hafalan
+    description: Ringkasan JSON dan dokumen PDF.
 
 paths:
-  /auth/login:
+  /login:
     post:
-      summary: User Login
-      description: Otentikasi pengguna menggunakan email dan password untuk mendapatkan JWT token.
-      tags:
-        - Authentication
+      operationId: login
+      summary: Terbitkan token Sanctum
+      tags: [Autentikasi]
+      security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-                - email
-                - password
+              required: [username, password]
               properties:
-                email:
+                username:
                   type: string
-                  format: email
-                  example: ustadz.ahmad@simpondok.id
+                  description: Username akun, kode ustadz, atau NIS/NISN santri.
+                  example: ustadz_demo
                 password:
                   type: string
                   format: password
-                  example: P@ssw0rdSecure!
       responses:
         '200':
-          description: Login berhasil
+          description: Login berhasil.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  data:
-                    type: object
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data]
                     properties:
-                      access_token:
-                        type: string
-                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-                      refresh_token:
-                        type: string
-                        example: 4a9f8b...
-                      user:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            format: uuid
-                          full_name:
-                            type: string
-                            example: Ustadz Ahmad Fauzi, Lc.
-                          role:
-                            type: string
-                            example: ustadz
+                      data:
+                        $ref: '#/components/schemas/DataLogin'
         '401':
-          description: Kredensial tidak valid
+          description: Username atau password salah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Akun ustadz tidak aktif.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidasiGagal'
+        '429':
+          $ref: '#/components/responses/TerlaluBanyakPermintaan'
 
-  /hafalan/setoran:
+  /master-surat:
+    get:
+      operationId: getMasterSurat
+      summary: Daftar referensi surat
+      tags: [Referensi]
+      parameters:
+        - name: search
+          in: query
+          description: Nama atau nomor surat.
+          schema: { type: string, example: maryam }
+      responses:
+        '200':
+          description: Daftar surat sesuai pencarian.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Surat'
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
+
+  /ustadz/setoran-hafalan/santri-binaan:
+    get:
+      operationId: getSantriBinaan
+      summary: Daftar santri binaan Ustadz
+      tags: [Referensi]
+      parameters:
+        - name: search
+          in: query
+          description: Nama atau NIS santri. Parameter q bisa digunakan sebagai alias.
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Daftar santri binaan sesuai pencarian.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, nama, kelas]
+                          properties:
+                            id: { type: integer }
+                            nama: { type: string }
+                            kelas: { type: string, nullable: true }
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+        '404':
+          $ref: '#/components/responses/ProfilTidakDitemukan'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
+
+  /ustadz/setoran-hafalan:
     post:
-      summary: Catat Setoran Hafalan Baru
-      description: Endpoint untuk ustadz mencatat setoran Ziyadah atau Muraja'ah santri.
-      tags:
-        - Setoran Hafalan
-      security:
-        - BearerAuth: []
+      operationId: createSetoranHafalan
+      summary: Catat setoran untuk santri binaan
+      tags: [Setoran Hafalan]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - santri_id
-                - jenis_setoran
-                - juz
-                - surat_nomor
-                - ayat_mulai
-                - ayat_selesai
-                - nilai_kelancaran
-              properties:
-                santri_id:
-                  type: string
-                  format: uuid
-                  example: a7b1c2d3-e4f5-4a6b-8c9d-0e1f2a3b4c5d
-                jenis_setoran:
-                  type: string
-                  enum: [ziyadah, murajaah]
-                  example: ziyadah
-                juz:
-                  type: integer
-                  minimum: 1
-                  maximum: 30
-                  example: 30
-                surat_nomor:
-                  type: integer
-                  minimum: 1
-                  maximum: 114
-                  example: 78
-                ayat_mulai:
-                  type: integer
-                  minimum: 1
-                  example: 1
-                ayat_selesai:
-                  type: integer
-                  minimum: 1
-                  example: 20
-                nilai_kelancaran:
-                  type: string
-                  enum: [A, B, C, D]
-                  example: A
-                catatan:
-                  type: string
-                  example: Makharijul huruf sangat fasih, tajwid terjaga baik.
+              $ref: '#/components/schemas/InputSetoran'
+            example:
+              santri_id: 1
+              surat_id: 19
+              ayat_mulai: 1
+              ayat_selesai: 20
+              status: lancar
+              tanggal_setoran: '2026-12-09'
       responses:
         '201':
-          description: Setoran berhasil dicatat
+          description: Setoran hafalan berhasil disimpan.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  message:
-                    type: string
-                    example: Setoran hafalan berhasil disimpan
-                  data:
-                    type: object
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data]
                     properties:
-                      setoran_id:
-                        type: string
-                        format: uuid
-                      status_kelulusan:
-                        type: string
-                        example: lulus
-        '400':
-          description: Validasi input gagal
+                      data:
+                        $ref: '#/components/schemas/Setoran'
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
         '403':
-          description: Ustadz tidak memiliki hak akses pada halaqah santri ini
+          description: Role tidak berwenang, akun ustadz tidak aktif, atau santri di luar binaan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: Santri ini bukan merupakan santri binaan Anda.
+        '404':
+          $ref: '#/components/responses/ProfilTidakDitemukan'
+        '422':
+          $ref: '#/components/responses/ValidasiGagal'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
 
-  /santri/{id}/progress:
+  /santri/setoran-hafalan:
     get:
-      summary: Ambil Ringkasan Progres Hafalan Santri
-      tags:
-        - Santri
-      security:
-        - BearerAuth: []
+      operationId: getRiwayatSetoran
+      summary: Riwayat setoran santri yang sedang login
+      tags: [Setoran Hafalan]
       parameters:
-        - name: id
-          in: path
-          required: true
+        - name: search
+          in: query
+          description: Nama atau nomor surat. Parameter q dan surat adalah alias.
+          schema: { type: string, maxLength: 100 }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: surat
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
           schema:
-            type: string
-            format: uuid
-          description: UUID Santri
+            $ref: '#/components/schemas/StatusSetoran'
+        - name: tanggal
+          in: query
+          schema: { type: string, format: date }
+        - name: tanggal_mulai
+          in: query
+          schema: { type: string, format: date }
+        - name: tanggal_selesai
+          in: query
+          description: Tanggal akhir sama dengan atau setelah tanggal mulai jika tanggal mulai diberikan.
+          schema: { type: string, format: date }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
-          description: Data progres berhasil diambil
+          description: Riwayat setoran dan metadata paginasi.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  data:
-                    type: object
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data, pagination]
                     properties:
-                      santri_id:
-                        type: string
-                        format: uuid
-                      nama_lengkap:
-                        type: string
-                        example: Muhammad Al-Fatih
-                      total_juz_mutqin:
-                        type: number
-                        example: 7.5
-                      terakhir_setoran:
-                        type: object
-                        properties:
-                          tanggal:
-                            type: string
-                            format: date-time
-                          surat:
-                            type: string
-                            example: An-Naba'
-                          ayat:
-                            type: string
-                            example: 1-20
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Setoran'
+                      pagination:
+                        $ref: '#/components/schemas/Paginasi'
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+        '404':
+          $ref: '#/components/responses/ProfilTidakDitemukan'
+        '422':
+          $ref: '#/components/responses/ValidasiGagal'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
 
-  /pembayaran/webhook:
-    post:
-      summary: Webhook Notifikasi Pembayaran Payment Gateway
-      description: Endpoint idempotent untuk menerima callback status transaksi pembayaran SPP.
-      tags:
-        - Pembayaran & SPP
-      parameters:
-        - name: X-Signature
-          in: header
-          required: true
-          schema:
-            type: string
-          description: HMAC SHA256 Signature dari Payment Gateway
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - order_id
-                - transaction_status
-                - gross_amount
-              properties:
-                order_id:
-                  type: string
-                  example: SPP-202610-00129
-                transaction_status:
-                  type: string
-                  enum: [settlement, pending, expire, cancel]
-                  example: settlement
-                gross_amount:
-                  type: number
-                  example: 750000.00
-                payment_type:
-                  type: string
-                  example: bca_va
+  /santri/kartu-hafalan:
+    get:
+      operationId: getKartuHafalan
+      summary: Pratinjau data Kartu Hafalan dalam JSON
+      tags: [Kartu Hafalan]
       responses:
         '200':
-          description: Webhook berhasil diproses
+          description: Profil santri, ringkasan, dan riwayat setoran.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: ok
-                  message:
-                    type: string
-                    example: Transaction updated successfully
+                allOf:
+                  - $ref: '#/components/schemas/Sukses'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/KartuHafalan'
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+        '404':
+          $ref: '#/components/responses/ProfilTidakDitemukan'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
+
+  /santri/kartu-hafalan/unduh:
+    get:
+      operationId: downloadKartuHafalan
+      summary: Unduh atau pratinjau PDF Kartu Hafalan
+      tags: [Kartu Hafalan]
+      parameters:
+        - name: preview
+          in: query
+          description: Gunakan true untuk meminta tampilan PDF inline.
+          schema: { type: boolean, default: false }
+        - name: stream
+          in: query
+          description: Alias untuk meminta tampilan PDF inline.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Berkas PDF Kartu Hafalan.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              description: Attachment untuk unduh atau inline jika pratinjau diminta.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/BelumMasuk'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+        '404':
+          $ref: '#/components/responses/ProfilTidakDitemukan'
+        '429':
+          $ref: '#/components/responses/TerlaluBanyakPermintaan'
+        '500':
+          $ref: '#/components/responses/GagalMemproses'
 
 components:
   securitySchemes:
-    BearerAuth:
+    SanctumBearer:
       type: http
       scheme: bearer
-      bearerFormat: JWT
+      description: Gunakan nilai data.token dari respons login.
+  responses:
+    BelumMasuk:
+      description: Token hilang, tidak valid, atau kedaluwarsa.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AksesDitolak:
+      description: Role tidak berwenang.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ProfilTidakDitemukan:
+      description: Profil untuk akun yang sedang login tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidasiGagal:
+      description: Payload atau parameter tidak valid.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                required: [errors]
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items: { type: string }
+    TerlaluBanyakPermintaan:
+      description: Batas permintaan tercapai.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    GagalMemproses:
+      description: Terjadi kesalahan saat memproses permintaan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Sukses:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean, enum: [true] }
+        message: { type: string }
+    Error:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean, enum: [false] }
+        message: { type: string }
+    DataLogin:
+      type: object
+      required: [user, token, token_type, expires_at]
+      properties:
+        user:
+          type: object
+          required: [id, username, role, profil]
+          properties:
+            id: { type: integer }
+            username: { type: string }
+            role: { type: string, enum: [admin, ustadz, santri] }
+            profil:
+              type: object
+              nullable: true
+              description: Profil sesuai role. Bernilai null untuk akun Admin.
+              properties:
+                id: { type: integer }
+                nama: { type: string }
+                no_hp: { type: string, nullable: true }
+                status: { type: string }
+                kelas_id: { type: integer, nullable: true }
+                ustadz_id: { type: integer, nullable: true }
+        token: { type: string, example: '1|contoh-token-sanctum' }
+        token_type: { type: string, enum: [Bearer] }
+        expires_at: { type: string, format: date-time }
+    StatusSetoran:
+      type: string
+      enum: [lancar, kurang_lancar, mengulang]
+    InputSetoran:
+      type: object
+      required: [santri_id, surat_id, status]
+      anyOf:
+        - required: [ayat_mulai]
+        - required: [ayat]
+      description: |
+        Kirim ayat_mulai dan ayat_selesai untuk rentang. Jika ayat_selesai dikosongkan,
+        nilainya mengikuti ayat_mulai. Gunakan ayat untuk format singkat, misalnya "1-20".
+        Ayat terakhir harus berada dalam batas jumlah ayat surat.
+      properties:
+        santri_id: { type: integer }
+        surat_id: { type: integer }
+        ayat: { type: string, nullable: true, maxLength: 50 }
+        ayat_mulai: { type: integer, minimum: 1 }
+        ayat_selesai: { type: integer, minimum: 1 }
+        status:
+          $ref: '#/components/schemas/StatusSetoran'
+        waktu_setor:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Default waktu pencatatan dalam WIB jika dikosongkan.
+        catatan: { type: string, nullable: true, maxLength: 1000 }
+        tanggal_setoran:
+          type: string
+          format: date
+          nullable: true
+          description: Default tanggal saat pencatatan dalam WIB jika dikosongkan.
+    Surat:
+      type: object
+      required: [id, nomor_surat, nama_surat, label, jumlah_ayat]
+      properties:
+        id: { type: integer, nullable: true }
+        nomor_surat: { type: integer, nullable: true }
+        nama_surat: { type: string, nullable: true }
+        label: { type: string, nullable: true }
+        jumlah_ayat: { type: integer, nullable: true }
+    ProfilRingkas:
+      type: object
+      required: [id, nama]
+      properties:
+        id: { type: integer, nullable: true }
+        nama: { type: string, nullable: true }
+    Setoran:
+      type: object
+      required: [id, santri, surat, ustadz, ayat, ayat_mulai, ayat_selesai, status, status_label, catatan, tanggal_setoran, tanggal_setoran_label, waktu_setor, created_at]
+      properties:
+        id: { type: integer }
+        santri:
+          $ref: '#/components/schemas/ProfilRingkas'
+        surat:
+          $ref: '#/components/schemas/Surat'
+        ustadz:
+          $ref: '#/components/schemas/ProfilRingkas'
+        ayat: { type: string, nullable: true }
+        ayat_mulai: { type: integer, nullable: true }
+        ayat_selesai: { type: integer, nullable: true }
+        status:
+          $ref: '#/components/schemas/StatusSetoran'
+        status_label: { type: string, nullable: true }
+        catatan: { type: string, nullable: true }
+        tanggal_setoran: { type: string, format: date, nullable: true }
+        tanggal_setoran_label: { type: string, nullable: true }
+        waktu_setor: { type: string, nullable: true }
+        created_at: { type: string, format: date-time, nullable: true }
+    Paginasi:
+      type: object
+      required: [total, per_page, current_page, last_page, from, to]
+      properties:
+        total: { type: integer }
+        per_page: { type: integer }
+        current_page: { type: integer }
+        last_page: { type: integer }
+        from: { type: integer, nullable: true }
+        to: { type: integer, nullable: true }
+    KartuHafalan:
+      type: object
+      required: [santri, ringkasan, riwayat_setoran]
+      properties:
+        santri:
+          type: object
+          required: [id, nis, nisn, nama, kelas, ustadz]
+          properties:
+            id: { type: integer }
+            nis: { type: string }
+            nisn: { type: string }
+            nama: { type: string }
+            kelas: { type: string, nullable: true }
+            ustadz: { type: string, nullable: true }
+        ringkasan:
+          type: object
+          required: [total_setoran, lancar, kurang_lancar, mengulang, tanggal_cetak, tanggal_cetak_label, waktu_cetak_label]
+          properties:
+            total_setoran: { type: integer }
+            lancar: { type: integer }
+            kurang_lancar: { type: integer }
+            mengulang: { type: integer }
+            tanggal_cetak: { type: string, format: date }
+            tanggal_cetak_label: { type: string }
+            waktu_cetak_label: { type: string }
+        riwayat_setoran:
+          type: array
+          items:
+            $ref: '#/components/schemas/Setoran'

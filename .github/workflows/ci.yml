@@ -16,7 +16,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Validate OpenAPI
+        run: npx --yes @redocly/cli@2.18.0 lint --extends=minimal --skip-rule=no-server-example.com api/openapi.yaml
 
       - name: Validate Postman Collection JSON syntax
         run: |
