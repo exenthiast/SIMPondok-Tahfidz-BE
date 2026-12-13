@@ -8,6 +8,8 @@ Saya **Alfiz Desta**. Saya menangani pengembangan backend Laravel dan pengelolaa
 
 Repository ini adalah studi kasus publik. Source aplikasi Laravel berada di repository privat proyek.
 
+[Studi kasus seeder staging untuk UAT](docs/case-studies/safe-staging-uat.md)
+
 ## Kontribusi backend
 
 | Pekerjaan | Keputusan teknis |
