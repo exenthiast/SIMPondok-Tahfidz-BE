@@ -3,33 +3,33 @@
 </h1>
 
 <p align="center">
-  Ustadz mencatat presensi halaqah dan setoran hafalan di SMP Islam Ngadirejo, Temanggung.<br>
-  Santri meninjau catatan pembimbing dan mengunduh Kartu Hafalan dalam format PDF.
+  IQRA membantu SMP Islam Ngadirejo, Temanggung, mengelola presensi halaqah dan setoran hafalan.<br>
+  Santri dapat meninjau catatan pembimbing dan mengunduh Kartu Hafalan dalam format PDF.
 </p>
 
 <p align="center">
-  <a href="#coba-demo"><strong>Coba demo</strong></a> ·
+  <a href="https://iqratech.my.id/login"><strong>Buka IQRA ↗</strong></a> ·
   <a href="#kontribusi-saya">Kontribusi saya</a> ·
+  <a href="#simulasi-tanpa-akun">Simulasi tanpa akun</a> ·
   <a href="#arsitektur">Arsitektur</a> ·
   <a href="#rest-api">REST API</a> ·
   <a href="#pengujian">Pengujian</a>
 </p>
 
-**Studi kasus backend oleh [Alfiz Desta](https://github.com/exenthiast).** Repositori publik ini berisi demo interaktif, kontrak API, dan dokumentasi keputusan teknis. Kode aplikasi Laravel disimpan di repositori privat tim.
+**Portofolio backend · [Alfiz Desta](https://github.com/exenthiast)**
 
-## Coba demo
+Tim kami mengembangkan IQRA untuk tiga peran. Admin mengelola data kelas dan laporan presensi. Ustadz mencatat kehadiran dan menilai hafalan santri binaan. Santri melihat riwayatnya sendiri.
 
-Unduh repositori lewat **Code → Download ZIP**, ekstrak, lalu buka [`demo/index.html`](demo/index.html) di browser. Demo berjalan tanpa akun, server, atau instalasi dependensi. Semua data fiktif dan kembali ke kondisi awal saat halaman dimuat ulang.
+Kode Laravel dikelola di repositori privat tim. Di sini saya mendokumentasikan keputusan teknis, kontrak API, dan hasil pengujian. Pengunjung dapat mencoba alur setoran dengan data fiktif melalui [simulasi lokal](#simulasi-tanpa-akun).
 
-[![Demo IQRA dengan formulir setoran dan riwayat hafalan santri](docs/demo.png)](docs/demo.png)
+<details>
+<summary><strong>Lihat halaman masuk aplikasi sekolah</strong></summary>
 
-[Tampilan ponsel](docs/demo-mobile.png) · [Kode demo](demo/)
+[![Halaman masuk SI-Tahfidz di iqratech.my.id](docs/login.png)](https://iqratech.my.id/login)
 
-1. **Catat setoran.** Gunakan isian awal Maryam ayat 1–20, tambahkan catatan, lalu pilih **Simpan setoran**. Buka entri terbaru untuk membaca catatannya.
-2. **Periksa respons.** Pilih **Lihat API** untuk membandingkan JSON setoran berhasil (`201`) dengan skenario santri di luar binaan (`403`) dan ayat yang melewati batas surat (`422`).
-3. **Tinjau hafalan.** Cari `Maryam` atau `19`, lalu pilih **Kartu hafalan** untuk mencetak seluruh riwayat santri terpilih atau menyimpannya sebagai PDF.
+[Halaman masuk IQRA](https://iqratech.my.id/login) menampilkan nama **SI-Tahfidz** pada 23 Desember 2026. Akses ke dasbor memerlukan akun sekolah.
 
-Demo menyatukan dua sudut pandang agar alurnya mudah dicoba. Demo memakai sembilan contoh surat dan fungsi cetak browser. Pada aplikasi IQRA, Ustadz dan Santri masuk dengan akun masing-masing, master surat berisi 114 surat, dan server membuat PDF menggunakan DomPDF.
+</details>
 
 ## Kontribusi saya
 
@@ -41,6 +41,22 @@ Saya mengembangkan backend Laravel dan mengelola repositori GitHub sejak impleme
 | Presensi santri dan pembimbing bisa berbeda jika satu penulisan gagal. | Simpan presensi keduanya dalam satu transaksi, termasuk saat Ustadz memilih **Tandai Semua Hadir**. |
 | Santri perlu mengakses riwayatnya sendiri. | Ambil identitas dari akun yang masuk untuk pencarian, paginasi, ringkasan, dan unduhan PDF. |
 | Tim perlu mengulang UAT tanpa kehilangan perubahan penguji. | Gunakan identitas dan tanggal acuan tetap. Jika identitas berbenturan, batalkan seluruh transaksi. [Baca studi kasus seeder staging](docs/case-studies/safe-staging-uat.md). |
+
+## Simulasi tanpa akun
+
+Simulasi ini dibuat khusus untuk portofolio dan berjalan sepenuhnya di browser. Formulir dan riwayat di bawah menggunakan data fiktif yang terpisah dari aplikasi sekolah.
+
+Unduh repositori lewat **Code → Download ZIP**, ekstrak, lalu buka [`demo/index.html`](demo/index.html) di browser. Muat ulang halaman untuk mengembalikan data awal.
+
+[![Demo IQRA dengan formulir setoran dan riwayat hafalan santri](docs/demo.png)](docs/demo.png)
+
+[Tampilan ponsel](docs/demo-mobile.png) · [Kode demo](demo/)
+
+1. **Catat setoran.** Gunakan isian awal Maryam ayat 1–20, tambahkan catatan, lalu pilih **Simpan setoran**. Buka entri terbaru untuk membaca catatannya.
+2. **Periksa respons.** Pilih **Lihat API** untuk membandingkan JSON setoran berhasil (`201`) dengan skenario santri di luar binaan (`403`) dan ayat yang melewati batas surat (`422`).
+3. **Tinjau hafalan.** Cari `Maryam` atau `19`, lalu pilih **Kartu hafalan** untuk mencetak seluruh riwayat santri terpilih atau menyimpannya sebagai PDF.
+
+Simulasi menyatukan tampilan Ustadz dan Santri, memakai sembilan contoh surat, dan mencetak melalui browser. Pada aplikasi IQRA, Ustadz dan Santri masuk dengan akun masing-masing, master surat berisi 114 surat, dan server membuat PDF menggunakan DomPDF.
 
 ## Arsitektur
 
@@ -62,7 +78,7 @@ Saat Ustadz mengirim setoran, **Form Request** memeriksa rentang ayat terhadap j
 
 ## REST API
 
-[OpenAPI](api/openapi.yaml) memuat tujuh operasi untuk alur setoran. [Koleksi Postman](api/postman_collection.json) juga mencakup modul lain. Untuk mengirim permintaan nyata, gunakan instance Laravel dan akun uji yang sesuai.
+[OpenAPI](api/openapi.yaml) memuat tujuh operasi untuk alur setoran. [Koleksi Postman](api/postman_collection.json) juga mencakup modul lain. Untuk pengujian, arahkan klien ke server Laravel lokal dengan akun uji. URL login sekolah di atas ditujukan untuk pengguna aplikasi web.
 
 | Metode | Rute | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -88,6 +104,7 @@ Saat Ustadz mengirim setoran, **Form Request** memeriksa rentang ayat terhadap j
 
 | Lingkup | Hasil dan bukti |
 | --- | --- |
+| Backend privat · 23 Desember 2026 | [Pengujian ulang di SQLite in-memory](tests/integration/README.md) menghasilkan 244 tes lulus dengan 1.269 assertion. |
 | Backend privat · 13 Desember 2026 | [244 tes lulus dengan 1.269 assertion pada masing-masing database](tests/integration/README.md), SQLite in-memory dan PostgreSQL 16.16. |
 | Seeder staging · 13 Desember 2026 | [19 tes lulus dengan 151 assertion](docs/case-studies/safe-staging-uat.md#bukti-pengujian) di SQLite in-memory. |
 | Repositori publik | [GitHub Actions](.github/workflows/ci.yml) memeriksa OpenAPI, sintaks JSON Postman, dan [perilaku simulasi](tests/demo.test.js). |

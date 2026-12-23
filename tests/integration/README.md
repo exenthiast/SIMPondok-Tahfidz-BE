@@ -1,6 +1,12 @@
 # Hasil pengujian backend IQRA
 
-Pengujian dijalankan pada 13 Desember 2026 memakai aplikasi Laravel di checkout lokal backend privat. Checkout berisi snapshot setelah perbaikan respons JSON untuk request tanpa autentikasi.
+## Verifikasi 23 Desember 2026
+
+Seluruh **244 tes lulus dengan 1.269 assertion** saat dijalankan ulang menggunakan SQLite in-memory dan PHP 8.5.10. Isi checkout lokal sama dengan branch `dev` tim saat verifikasi. Pengujian ini berjalan di lingkungan lokal dan tidak mengakses database sekolah. Hasil PostgreSQL di bawah berasal dari pengujian 13 Desember.
+
+## Pengujian 13 Desember 2026
+
+Pengujian dijalankan memakai aplikasi Laravel di checkout lokal backend privat. Checkout berisi snapshot setelah perbaikan respons JSON untuk request tanpa autentikasi.
 
 | Pemeriksaan | Lingkungan | Hasil |
 | --- | --- | --- |

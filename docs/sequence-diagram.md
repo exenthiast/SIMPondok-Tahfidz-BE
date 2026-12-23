@@ -1,75 +1,70 @@
 # Alur setoran dan Kartu Hafalan IQRA
 
-Kedua diagram menelusuri permintaan dari aplikasi web hingga penyimpanan di PostgreSQL atau penerbitan PDF.
+[Beranda](../README.md) · [Arsitektur](architecture.md) · [Kontrak API](../api/openapi.yaml)
 
----
+Kedua diagram mengikuti backend Laravel. [Simulasi lokal](../README.md#simulasi-tanpa-akun) memperagakan alur tersebut dengan data fiktif di browser.
 
 ## 1. Pencatatan setoran hafalan
 
-Ustadz memilih santri binaan, surat, rentang ayat, dan status hafalan. Jika rentang ayat tidak valid, Laravel mengembalikan HTTP 422 sebelum service menyimpan setoran.
+Ustadz memilih santri binaan, surat, rentang ayat, dan status hafalan. Laravel memvalidasi isian sebelum memanggil controller. Service kemudian memastikan Ustadz aktif dan berhak mencatat setoran santri tersebut.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Ustadz
-    participant App as Aplikasi web
-    participant Route as Sanctum Auth Middleware
-    participant Ctrl as SetoranHafalanController
-    participant Svc as SetoranHafalanService
+    actor U as Ustadz
+    participant API as Laravel API
+    participant C as UstadzSetoranHafalanController
+    participant S as SetoranHafalanService
     participant DB as PostgreSQL
 
-    Ustadz->>App: Pilih Santri Binaan & Isi Form Setoran
-    App->>Route: POST /api/v1/ustadz/setoran-hafalan (Bearer Token)
-    Route->>Route: Verifikasi Token & Role ('ustadz')
-    Route->>Ctrl: store(StoreSetoranHafalanRequest $request)
-
-    Note over Ctrl: Validasi Form Request (surat_id, ayat_mulai, status, dll)
-    Ctrl->>Svc: storeSetoran(Ustadz $ustadz, array $data)
-
-    Note over Svc: 1. Cek Ustadz->status == 'aktif'<br/>2. Cek Santri->ustadz_id == Ustadz->id (Santri Binaan)
-
-    alt Santri Bukan Binaan Ustadz
-        Svc-->>Ctrl: Throw HttpException 403 (Forbidden)
-        Ctrl-->>App: 403 Forbidden (Bukan santri binaan)
-    else Santri Valid
-        Svc->>DB: BEGIN Transaction
-        Svc->>DB: INSERT INTO setoran_hafalan (...)
-        Svc->>DB: SELECT * FROM setoran_hafalan with ('santri.kelas', 'surat')
-        Svc->>DB: COMMIT Transaction
-        Svc-->>Ctrl: SetoranHafalan Model
-        Ctrl-->>App: 201 Created (SetoranHafalanResource)
-        App-->>Ustadz: Tampilkan Notifikasi Sukses
+    U->>API: POST /api/v1/ustadz/setoran-hafalan
+    API->>API: Periksa token, Gate, dan Form Request
+    alt Rentang ayat tidak valid
+        API-->>U: 422 dan pesan validasi
+    else Isian valid
+        API->>C: store
+        C->>S: storeSetoran
+        S->>DB: Periksa hubungan binaan untuk Ustadz aktif
+        alt Santri di luar binaan
+            S-->>C: Akses ditolak
+            C-->>U: 403 Forbidden
+        else Santri binaan
+            S->>DB: Simpan dalam transaksi dan muat relasi
+            DB-->>S: Setoran tersimpan
+            S-->>C: Data setoran
+            C-->>U: 201 Created dengan SetoranHafalanResource
+        end
     end
 ```
 
----
+## 2. Unduh Kartu Hafalan
 
-## 2. Unduh Kartu Hafalan santri
-
-Santri mengunduh kartu berisi ringkasan dan riwayat setorannya sendiri.
+Backend mengambil profil Santri dari akun yang masuk. Ringkasan JSON dan PDF memakai sumber data yang sama. Riwayat dalam kartu diurutkan dari setoran terlama, lalu berdasarkan ID untuk setoran pada tanggal yang sama.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Santri
-    participant App as Web/Mobile App
-    participant Route as Sanctum Auth
-    participant Ctrl as SantriDashboardController
-    participant Svc as SetoranHafalanService
-    participant PDF as DomPDF Wrapper
+    participant API as Laravel API
+    participant C as SantriSetoranHafalanController
+    participant S as SetoranHafalanService
     participant DB as PostgreSQL
+    participant PDF as DomPDF
 
-    Santri->>App: Klik "Unduh Kartu Hafalan (PDF)"
-    App->>Route: GET /api/v1/santri/kartu-hafalan/unduh
-    Route->>Ctrl: unduhKartuHafalan(Request $request)
-    Ctrl->>Svc: getKartuHafalanData(Santri $santri)
-
-    Svc->>DB: SELECT * FROM setoran_hafalan WHERE santri_id = :id (Eager load surat & ustadz)
-    Svc-->>Ctrl: Data Ringkasan Statistik & Riwayat
-
-    Ctrl->>PDF: Load Blade View ('pdf.kartu-hafalan', $data)
-    PDF->>PDF: Render HTML to PDF Binary Stream
-    PDF-->>Ctrl: Stream PDF Response
-    Ctrl-->>App: 200 OK (Content-Type: application/pdf)
-    App-->>Santri: Browser Otomatis Mengunduh File PDF
+    Santri->>API: GET /api/v1/santri/kartu-hafalan/unduh
+    API->>API: Periksa token, Gate, dan batas unduhan
+    API->>C: unduhKartuHafalan
+    C->>S: generateKartuHafalanPdf untuk Santri yang masuk
+    S->>S: getKartuHafalanData
+    S->>DB: Ambil profil dan riwayat dengan surat serta Ustadz
+    DB-->>S: Data Santri dan setoran
+    S->>S: Hitung jumlah setoran per status
+    S->>PDF: Siapkan templat Blade ukuran A4
+    PDF-->>S: Dokumen PDF
+    S-->>C: Dokumen siap dikirim
+    alt Parameter preview atau stream aktif
+        C-->>Santri: 200 application/pdf untuk pratinjau
+    else Unduhan biasa
+        C-->>Santri: 200 application/pdf sebagai lampiran
+    end
 ```
