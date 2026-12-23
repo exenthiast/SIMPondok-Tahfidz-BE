@@ -1,4 +1,4 @@
-name: API Spec & Collection Validation CI
+name: IQRA API and demo checks
 
 on:
   push:
@@ -24,3 +24,8 @@ jobs:
       - name: Validate Postman Collection JSON syntax
         run: |
           node -e "JSON.parse(require('fs').readFileSync('api/postman_collection.json', 'utf8')); console.log('Postman Collection JSON syntax is valid!');"
+
+      - name: Check demo logic and Postman response fields
+        run: |
+          node --check demo/app.js
+          node --test tests/demo.test.js

@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "b6a7e029-4e3d-4c31-92b1-be1a7b458891",
-    "name": "SI Pondok Tahfidz API",
-    "description": "Postman Collection untuk Sistem Informasi Pondok Tahfidz Backend API.",
+    "name": "IQRA · API Tahfidz",
+    "description": "Koleksi endpoint IQRA untuk presensi halaqah, setoran, dan Kartu Hafalan.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

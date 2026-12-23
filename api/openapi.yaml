@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: SIMPondok Tahfidz API
+  title: IQRA · API Tahfidz
   version: '1.0'
   description: |
     Kontrak API untuk alur setoran hafalan, mulai dari login hingga unduh Kartu Hafalan.
