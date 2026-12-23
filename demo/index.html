@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Coba alur pencatatan setoran, respons API, dan Kartu Hafalan IQRA dengan data fiktif.">
+  <title>IQRA · Demo setoran hafalan</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="setoran.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M12 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6M10 11l8-8a2 2 0 0 1 3 3l-8 8-4 1z"/></symbol>
+  <symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1 7M12 7v5l4 2"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><img src="mark.svg" alt="" width="36" height="36">IQRA</div>
+  <span class="demo">Mode demo</span>
+  <button id="api"><svg><use href="#code"/></svg>Lihat API</button>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="date"><svg><use href="#calendar"/></svg><time id="today"></time></div>
+    <h1>Setoran hafalan</h1>
+    <p>Halaqah Utsman bin Affan <span>·</span> SMP Islam Ngadirejo</p>
+  </section>
+  <noscript>Aktifkan JavaScript untuk mencoba demo ini.</noscript>
+  <div class="columns">
+    <section class="panel">
+      <h2><svg><use href="#pen"/></svg>Catat setoran</h2>
+      <form id="entry" novalidate>
+        <label>Santri<select id="student"></select></label>
+        <label>Surat<select id="surah"></select></label>
+        <div class="range">
+          <label>Ayat mulai<input id="start" type="number" min="1" value="1" required></label>
+          <label>Ayat selesai<input id="end" type="number" min="1" value="20" placeholder="Sama dengan awal"></label>
+        </div>
+        <fieldset>
+          <legend>Status hafalan</legend>
+          <div class="choices">
+            <label><input type="radio" name="status" value="lancar" checked>Lancar</label>
+            <label><input type="radio" name="status" value="kurang_lancar">Kurang lancar</label>
+            <label><input type="radio" name="status" value="mengulang">Mengulang</label>
+          </div>
+        </fieldset>
+        <label>Catatan <span>(opsional)</span><textarea id="note" maxlength="1000" rows="2" placeholder="Tulis masukan untuk santri…"></textarea></label>
+        <p id="error" role="alert"></p>
+        <button class="primary"><svg><use href="#tick"/></svg>Simpan setoran</button>
+        <p id="saved" role="status"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="heading">
+        <h2><svg><use href="#history"/></svg>Riwayat santri</h2>
+        <button id="card"><svg><use href="#book"/></svg>Kartu hafalan</button>
+      </div>
+      <div class="profile">
+        <div id="avatar"></div>
+        <div><strong id="student-name"></strong><div class="muted" id="summary"></div></div>
+      </div>
+      <div class="filters">
+        <label><svg><use href="#search"/></svg><input id="query" aria-label="Cari nama atau nomor surat" type="search" placeholder="Cari surat…"></label>
+        <select id="filter" aria-label="Filter status"><option value="">Semua status</option></select>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <template id="item">
+        <details>
+          <summary><span class="number"></span><span class="detail"><strong></strong><span class="muted"></span></span><span class="badge"></span><svg><use href="#down"/></svg></summary>
+          <p></p>
+        </details>
+      </template>
+    </section>
+  </div>
+  <footer>Data fiktif tersimpan sementara di tab ini. Muat ulang untuk mengatur ulang demo.</footer>
+</main>
+<dialog id="inspector" aria-labelledby="api-title">
+  <div class="heading"><h2 id="api-title">Simulasi API</h2><button aria-label="Tutup" class="close"><svg><use href="#close"/></svg></button></div>
+  <p>Uji isi formulir tanpa menyimpan atau mengirim data ke server.</p>
+  <label>Skenario<select id="scenario">
+    <option id="previous" value="previous" hidden>Setoran terakhir disimpan</option>
+    <option value="form">Isi formulir saat ini</option>
+    <option value="outside">Santri di luar binaan</option>
+    <option value="limit">Ayat melebihi batas surat</option>
+  </select></label>
+  <h3>POST /api/v1/ustadz/setoran-hafalan</h3>
+  <pre id="payload"></pre>
+  <h3 id="code-label"></h3>
+  <pre id="response"></pre>
+</dialog>
+<dialog id="report" aria-labelledby="card-title">
+  <div class="heading"><h2 id="card-title">IQRA · Kartu hafalan</h2><button aria-label="Tutup" class="close"><svg><use href="#close"/></svg></button></div>
+  <h3 id="identity"></h3>
+  <p id="caption"></p>
+  <table><thead><tr><th>Tanggal</th><th>Surat dan ayat</th><th>Status</th></tr></thead><tbody></tbody></table>
+  <p>Simulasi dengan data fiktif · SMP Islam Ngadirejo</p>
+  <button class="primary" id="print">Cetak atau simpan PDF</button>
+</dialog>
+</body>
+</html>

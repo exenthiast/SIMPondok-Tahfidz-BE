@@ -1,4 +1,4 @@
-# Seeder staging untuk UAT SIMPondok Tahfidz
+# Seeder staging untuk UAT IQRA
 
 Saya mengimplementasikan seeder dan feature test di backend Laravel agar tim bisa menyiapkan ulang data untuk *user acceptance testing* (UAT) sambil mempertahankan perubahan yang sudah dibuat selama pengujian. Studi kasus ini mendokumentasikan implementasi di branch pengembangan backend.
 

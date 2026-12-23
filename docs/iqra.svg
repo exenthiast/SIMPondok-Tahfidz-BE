@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 280" width="1120" height="280" role="img" aria-labelledby="title">
+  <title id="title">IQRA · Sistem Informasi Tahfidz · Laravel 13, Sanctum, PostgreSQL, DomPDF</title>
+  <defs>
+    <linearGradient id="sky" x2=".85" y2=".55">
+      <stop stop-color="#092f37"/><stop offset=".58" stop-color="#0a4348"/><stop offset="1" stop-color="#16645f"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffca75" stop-opacity=".86"/><stop offset=".44" stop-color="#e4bd71" stop-opacity=".38"/><stop offset="1" stop-color="#e4bd71" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2="1" y2=".3">
+      <stop stop-color="#ffe1a0"/><stop offset=".45" stop-color="#eeb968"/><stop offset="1" stop-color="#a36d3f"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1120" height="280" rx="18"/></clipPath>
+    <path id="star" d="M0-8Q1-1 7 0 1 1 0 8-1 1-7 0-1-1 0-8" fill="#ffe2a3"/>
+    <path id="tree" d="M0 0C-18 0-11-49 0-74 11-49 18 0 0 0"/>
+    <path id="window" d="M0 0v-14q0-6 6-10 6 4 6 10V0" fill="#174449"/>
+    <g id="tower">
+      <path d="M-9 0l3-134H6L9 0" fill="#eed396"/>
+      <path d="M2 0l1-134h3L9 0" fill="#af824e"/>
+      <path d="M-11-115h22l-4 8H-7zM-10-84h20l-3 6H-7z" fill="#164448"/>
+      <path d="M-11-117h22v3h-22zM-10-86h20v3h-20z" fill="#f4b968"/>
+      <path d="M-8-134q-2-9 8-20 10 11 8 20z" fill="url(#gold)"/>
+      <path d="M0-152v-12" stroke="#ffd789" stroke-width="1.5"/>
+      <path d="M-3-119v-7q0-3 3-5 3 2 3 5v7M-2-91v-10h4v10" fill="#114044"/>
+    </g>
+    <g id="dome">
+      <path d="M0-76v18" stroke="#ffd78a" stroke-width="2"/>
+      <circle cy="-66" r="3" fill="#ffd78a"/>
+      <path d="M-44 0C-54-33-20-38 0-60 20-38 54-33 44 0Z" fill="url(#gold)"/>
+      <path d="M-30 0Q-38-24 0-58Q-18-30-15 0" fill="#ffe8ae" opacity=".55"/>
+      <path d="M29 0Q38-24 0-58Q20-30 15 0" fill="#a3643b" opacity=".42"/>
+      <path d="M-45-3H45" stroke="#f9d993" stroke-width="4"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#dome" transform="translate(32 -41) scale(.56)"/>
+      <path d="M0-41h64V0H0z" fill="#eac88d"/>
+      <path d="M0-39h64" stroke="#a67946" stroke-width="4"/>
+      <use xlink:href="#window" x="8" y="-4"/><use xlink:href="#window" x="26" y="-4"/><use xlink:href="#window" x="44" y="-4"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1120v280H0z"/>
+    <ellipse cx="878" cy="248" rx="368" ry="252" fill="url(#glow)"/>
+    <g fill="none" stroke="#e8c580" stroke-width="1" opacity=".28">
+      <circle cx="910" cy="236" r="196"/><circle cx="910" cy="236" r="186"/>
+      <path d="M681 240Q684 88 910 14q226 74 229 226"/>
+    </g>
+    <g fill="#ffe2a3">
+      <path d="M766 55a32 32 0 1 0 35 40 29 29 0 0 1-35-40"/>
+      <use xlink:href="#star" x="783" y="73"/><use xlink:href="#star" x="625" y="114"/>
+      <use xlink:href="#star" x="704" y="41"/><use xlink:href="#star" x="1067" y="86"/>
+      <use xlink:href="#star" x="954" y="64"/><use xlink:href="#star" x="1090" y="25"/>
+      <use xlink:href="#star" x="551" y="177"/>
+      <circle cx="556" cy="55" r="1.7"/><circle cx="665" cy="87" r="2"/><circle cx="676" cy="152" r="2"/>
+      <circle cx="593" cy="142" r="1.4"/><circle cx="851" cy="60" r="2"/><circle cx="993" cy="28" r="2"/>
+      <circle cx="726" cy="136" r="1.4"/><circle cx="1088" cy="135" r="2"/><circle cx="599" cy="26" r="1.2"/>
+    </g>
+    <path fill="#4f9280" d="M480 280Q586 225 658 192T806 174L954 237Q1054 147 1120 159V280"/>
+    <path fill="#266f66" d="M410 280Q518 219 646 225T849 174Q900 140 1019 202L1120 235V280"/>
+    <path fill="#134f50" d="M431 280Q590 260 652 228T821 214L940 252Q1035 183 1120 191V280"/>
+    <g fill="#124447">
+      <use xlink:href="#tree" transform="translate(735 236) scale(.86)"/><use xlink:href="#tree" x="759" y="229"/>
+      <use xlink:href="#tree" transform="translate(1062 234) scale(1.25)"/><use xlink:href="#tree" x="1083" y="229"/>
+    </g>
+    <use xlink:href="#tower" transform="translate(799 240) scale(.88)"/>
+    <use xlink:href="#tower" transform="translate(1021 240) scale(1.12)"/>
+    <use xlink:href="#wing" x="794" y="236"/><use xlink:href="#wing" x="962" y="236"/>
+    <use xlink:href="#dome" x="910" y="156"/>
+    <path fill="#ffe3a9" d="M866 156h88v17h-88zM854 173h112v65H854z"/>
+    <path fill="#b88852" d="M866 156h88v5h-88zM854 173h112v5H854zM944 178h22v58h-22z"/>
+    <use xlink:href="#window" x="863" y="220"/><use xlink:href="#window" x="946" y="220"/>
+    <path fill="#205754" d="M883 236v-56h54v56z"/>
+    <path fill="#ffcf78" d="M890 236v-23q0-15 20-27 20 12 20 27v23"/>
+    <path fill="#183f42" d="M896 236v-22q0-11 14-20 14 9 14 20v22"/>
+    <path fill="#104144" d="M482 280Q676 192 806 227T1120 209V280"/>
+    <g fill="#082f36">
+      <use xlink:href="#tree" x="687" y="264"/><use xlink:href="#tree" transform="translate(711 261) scale(.65)"/>
+      <use xlink:href="#tree" transform="translate(1036 270) scale(.78)"/><use xlink:href="#tree" x="1109" y="249"/>
+      <path d="M418 280Q627 211 809 255T1120 222V280"/>
+    </g>
+    <g font-family="Arial, sans-serif">
+      <use xlink:href="#star" x="71" y="61"/>
+      <text x="94" y="67" fill="#ffce82" font-size="17" font-weight="bold" letter-spacing="3">SISTEM INFORMASI TAHFIDZ</text>
+      <text x="59" y="174" fill="#fff6df" font-family="Georgia, 'Times New Roman', serif" font-size="110" letter-spacing="5">IQRA</text>
+      <text x="64" y="227" fill="#c3e4db" font-size="21" letter-spacing=".5">Laravel 13   ·   Sanctum   ·   PostgreSQL   ·   DomPDF</text>
+    </g>
+  </g>
+</svg>

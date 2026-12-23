@@ -1,66 +1,39 @@
-# 🏗️ Architecture & Engineering Design Decisions
+# Arsitektur backend IQRA
 
-Dokumen ini menjelaskan arsitektur perangkat lunak, pola desain, dan pertimbangan teknis pada **SIMPondok Tahfidz Backend (Laravel 13 & PostgreSQL)**.
+[Beranda](../README.md) · [Kontrak API](../api/openapi.yaml) · [Skema data](db-schema.dbml) · [Diagram urutan](sequence-diagram.md)
 
----
+## Siapa yang boleh mengakses data?
 
-## 1. Architectural Layers & Separation of Concerns
+Laravel Sanctum mengenali pengguna dari token Bearer. Gate membatasi rute berdasarkan peran. Untuk setoran, service juga memeriksa hubungan Ustadz dengan santri yang dipilih.
 
-Untuk menjaga codebase tetap terawat, mudah diuji, dan skalabel, sistem memisahkan tanggung jawab kode ke dalam beberapa lapisan:
+| Peran | Operasi | Batas akses |
+| --- | --- | --- |
+| Admin | Kelola akun, peran, kelas, dan santri. Lihat rekap presensi pondok. | Modul administrasi dan pelaporan. |
+| Ustadz | Buka atau tutup sesi halaqah dan catat presensi harian. | Sesi kelas binaan. |
+| Ustadz | Catat setoran hafalan. | Ustadz aktif dan santri binaannya. |
+| Santri | Lihat riwayat setoran dan unduh Kartu Hafalan. | Data milik santri yang sedang masuk. |
 
-```text
-HTTP Request
-     │
-     ▼
-[Form Request]        <-- Validasi input & otorisasi request awal (php artisan make:request)
-     │
-     ▼
-[Controller]          <-- "Thin Controller": Hanya mengorkestrasi request, memanggil service,
-     │                     dan mengembalikan response
-     ▼
-[Service Layer]       <-- Tempat seluruh business logic, domain rules, dan DB Transactions
-     │
-     ▼
-[Eloquent Model]      <-- Interaksi database dengan PostgreSQL, scopes, dan relasi tabel
-     │
-     ▼
-[API Resource]        <-- Transformasi data Eloquent menjadi struktur JSON response konsisten
-     │
-     ▼
-HTTP Response JSON
-```
+## Bagaimana satu setoran diproses?
 
-### Prinsip Utama yang Diterapkan:
-1. **Thin Controllers**: Controller tidak boleh memuat query database langsung atau logika bisnis bercabang. Seluruh logika dialokasikan ke kelas Service terdedikasi (`app/Services/*`).
-2. **Strict Validation via Form Request**: Mencegah data tidak valid masuk ke Service layer. Setiap endpoint mutasi (POST/PUT) memiliki kelas Form Request tersendiri.
-3. **Pemberantasan N+1 Query Problem**: Penggunaan eksplisit `with()` (eager loading) pada setiap penarikan relasi data (contoh: santri beserta kelasnya, setoran beserta master surat dan ustadznya).
+Misalnya, pembimbing mencatat surat Maryam ayat 1–20 untuk seorang santri. Nomor surat berguna untuk pencarian, sedangkan permintaan simpan memakai ID dari master surat.
 
----
+1. **Form Request** memvalidasi kolom masukan dan batas ayat berdasarkan surat yang dipilih. Untuk Maryam, akhir rentang 99 akan menghasilkan HTTP `422` karena surat ini memiliki 98 ayat.
+2. **Controller** meneruskan data yang lolos validasi beserta profil Ustadz ke service.
+3. **Service** memeriksa status pembimbing dan kepemilikan binaan. Jika santri berada di luar binaan, permintaan berhenti dengan HTTP `403`. Jika valid, service menyimpan setoran dalam transaksi.
+4. **Eloquent** memuat relasi yang diperlukan, termasuk surat dan santri. Pemuatan relasi di awal mengurangi kueri berulang saat menampilkan daftar.
+5. **API Resource** menyusun respons JSON. Aplikasi menerima HTTP `201` beserta data setoran baru.
 
-## 2. Database Design & Integrity Strategy
+[Cuplikan implementasi awal](../snippets/SetoranHafalanService.php) · [Contoh respons Postman](../api/postman_collection.json)
 
-* **Normalisasi Master Data (`master_surat`)**:
-  * Penulisan surat sering menimbulkan masalah variasi teks (contoh: *An-Naba'*, *An Naba*, *Surat 78*).
-  * Dengan memisahkan tabel `master_surat` (114 surat berisi `nomor_surat`, `nama_surat`, `jumlah_ayat`), data setoran terikat via `surat_id` (foreign key) sehingga pencarian dan agregasi data 100% konsisten.
-* **Database Level Constraints**:
-  * `sesi_halaqah`: Composite unique key `(kelas_id, tanggal)` untuk memastikan tidak terjadi duplikasi sesi terbuka dalam satu hari untuk kelas yang sama.
-  * `presensi_santri`: Composite unique key `(santri_id, sesi_halaqah_id)` untuk mencegah double-marking presensi.
-* **Database Transactions (`DB::transaction`)**:
-  * Setiap proses penyimpanan data yang berdampak ganda (seperti mutasi status sesi, pencatatan setoran bersyarat, dan presensi santri massal) selalu dibungkus di dalam blok transaksi atomik.
+## Bagaimana data tetap konsisten?
 
----
+| Aturan | Mekanisme |
+| --- | --- |
+| Semua setoran mengacu ke daftar 114 surat yang sama. | Foreign key dari `setoran_hafalan.surat_id` ke `master_surat.id`. |
+| Satu kelas memiliki paling banyak satu sesi per hari. | Indeks unik `sesi_halaqah(kelas_id, tanggal)`. |
+| Satu santri memiliki paling banyak satu presensi per sesi. | Indeks unik `presensi_santri(santri_id, sesi_halaqah_id)`. |
+| Presensi massal santri dan presensi Ustadz harus tersimpan bersama. | Transaksi database membatalkan kedua perubahan jika terjadi kegagalan. |
 
-## 3. Role-Based Access Control (RBAC) Matrix
+## Bagaimana Kartu Hafalan dibuat?
 
-Otentikasi menggunakan **Laravel Sanctum** dengan token Bearer. Hak akses dikelompokkan ke dalam 3 role utama:
-
-| Fitur / Modul | Admin | Ustadz | Santri |
-| :--- | :---: | :---: | :---: |
-| Manajemen Akun User & Role | ✅ | ❌ | ❌ |
-| Manajemen Master Kelas & Santri | ✅ | ❌ | ❌ |
-| Buka / Tutup Sesi Halaqah | ❌ | ✅ (Halaqah binaan) | ❌ |
-| Input Setoran Hafalan | ❌ | ✅ (Santri binaan) | ❌ |
-| Presensi Santri Harian | ❌ | ✅ (Sesi kelas) | ❌ |
-| Melihat Riwayat Setoran Pribadi | ❌ | ❌ | ✅ |
-| Unduh Kartu Hafalan (PDF) | ❌ | ❌ | ✅ |
-| Laporan Rekapitulasi Presensi Pondok | ✅ | ❌ | ❌ |
+Server mengambil profil santri dari sesi autentikasi, memuat riwayat beserta surat dan pembimbing, lalu menghitung jumlah setoran per status. Endpoint pratinjau mengembalikan data dalam JSON. Untuk unduhan, DomPDF merender templat Blade dan server mengirim dokumen dengan tipe `application/pdf`.
